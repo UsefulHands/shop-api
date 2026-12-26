@@ -1,0 +1,67 @@
+package io.github.usefulhands.shop.product;
+
+import java.util.Objects;
+
+import io.github.usefulhands.shop.common.Money;
+
+public class Product {
+    private final Long id;
+    private String name;
+    private Money price;
+
+    public Product(Long id, String name, Money price) {
+        Objects.requireNonNull(id, "id can't be null");
+        checkName(name);
+        checkPrice(price);
+
+        this.id = id;
+        this.name = name;
+        this.price = price;
+    }
+
+    public void rename(String name) {
+        checkName(name);
+        this.name = name;
+    }
+
+    public void changePrice(Money price) {
+        checkPrice(price);
+        this.price = price;
+    }
+
+    private void checkPrice(Money price) {
+        if(price == null) {
+            throw new IllegalArgumentException("price can't be null");
+        }
+    }
+
+    private void checkName(String name) {
+        if(name == null ||name.isBlank()) {
+            throw new IllegalArgumentException("name can't be blank");
+        }
+    }
+
+    public Long getId() {
+        return this.id;
+    }
+
+    public String getName() {
+        return this.name;
+    }
+
+    public Money getPrice() {
+        return this.price;
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if(this == o) return true;
+        if(!(o instanceof Product p)) return false;
+        return this.id.equals(p.getId());
+    }
+
+    @Override
+    public int hashCode() {
+        return this.id.hashCode();
+    }
+}

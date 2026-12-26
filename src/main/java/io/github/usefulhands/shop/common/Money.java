@@ -27,6 +27,6 @@ public record Money(BigDecimal amount, Currency currency) {
     }
 
     private void requireSameCurrency(Money other) {
-        if(!currency.equals(other.currency)) throw new IllegalArgumentException("Currencies has to be the same");
+        if(!currency.equals(other.currency)) throw new IllegalArgumentException("Currencies must be the same");
     }
 } 
