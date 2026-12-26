@@ -3,7 +3,7 @@
 Last updated: 2026-12-27. All stages are listed in `roadmap.md`.
 
 ## Current position
-**Stage 1, release `v0.1.0`** (all steps and interview questions are finished)
+**Stage 2, Spring basics** (Stage 1 is finished, `v0.1.0` is released)
 
 ### Stage 0 (finished)
 - [x] JDK (Temurin 25.0.5.1 LTS), `JAVA_HOME` and the VS Code Java extensions are set up.
@@ -26,10 +26,11 @@ Last updated: 2026-12-27. All stages are listed in `roadmap.md`.
 
 ### Now
 - [x] Stage 1 interview questions answered and written to `interview.md`.
-- [ ] **Resume here:** the user releases `v0.1.0`: `CHANGELOG.md`, version in `pom.xml`, PR from `develop` to `main`, tag; then sets `0.2.0-SNAPSHOT` on `develop`.
+- [x] `v0.1.0` tagged and pushed. Its `pom.xml` still says `0.0.1-SNAPSHOT`; the tag is left as it is.
+- [ ] **Resume here:** set the version on `develop` to `0.2.0-SNAPSHOT` (it is `0.1.0-SNAPSHOT` now), then start Stage 2.
 
 ### Next
-- [ ] Stage 2: Spring basics.
+- [ ] Stage 2, first step: let Spring create and connect `ProductService` and `InMemoryProductRepository`.
 
 ## Decisions made
 - **Pace:** the user already knows basic OOP (class, constructor, `this`, getters). Skip it; give larger tasks and focus on what is specific to Java and Spring.
