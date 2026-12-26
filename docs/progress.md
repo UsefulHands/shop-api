@@ -3,29 +3,25 @@
 Last updated: 2026-12-26. All stages are listed in `roadmap.md`.
 
 ## Current position
-**Stage 0, Step 0.3** (Git and interview notes)
+**Stage 1, Step 1.2** (`Product` and `Cart`)
 
-### Done
-- [x] JDK installed: Temurin 25.0.5.1 LTS; `java` and `javac` work.
-- [x] `JAVA_HOME` set: `D:\Java\jdk-25\`
-- [x] Skeleton generated with Spring Initializr: Maven, Spring Boot 4.2.1, Java 25, no extra dependencies. Base package: `io.github.usefulhands.shop`.
-- [x] First test passed (1 test, 0 failures).
+### Stage 0 (finished)
+- [x] JDK (Temurin 25.0.5.1 LTS), `JAVA_HOME` and the VS Code Java extensions are set up.
+- [x] Skeleton generated with Spring Initializr: Maven, Spring Boot 4.2.1, Java 25. Base package: `io.github.usefulhands.shop`.
+- [x] First test passed.
+- [x] `Hello.java` compiled and run by hand; `pom.xml` explained.
+- [x] `.env` ignored, `docs/interview.md` created, first commit pushed to the public GitHub repo.
 
-### Step 0.2 (finished)
-- [x] Check whether Extension Pack for Java is installed in VS Code.
-- [x] `Hello.java` exercise (from Step 0.1): in a separate `java-playground` folder, compile and run it by hand with `javac` and `java`, then delete a semicolon and read the error.
-- [x] Answer in your own words: what is `pom.xml` for?
+### Step 1.1 (finished)
+- [x] `Money` written as a `record` with validation, `add`, `subtract`, `multiply`; 5 `Money` tests pass.
 
-### Now: Step 0.3
-- [x] Add `.env` to `.gitignore` (before the first commit).
-- [x] Create `docs/interview.md`.
-- [x] `git init`.
-- [x] Rename the branch to `main`.
-- [ ] First commit, public GitHub repo, push.
-
-Then Stage 1: plain Java without Spring, first class `Money`.
+### Now: Step 1.2, plain Java without Spring
+- [ ] `Product` in `features/product`: `equals`/`hashCode` based on `id`.
+- [ ] `Cart` in `features/cart`: product quantities in a `Map`, total with a stream.
+- [ ] Tests for both.
 
 ## Decisions made
+- **Pace:** the user already knows basic OOP (class, constructor, `this`, getters). Skip it; give larger tasks and focus on what is specific to Java and Spring.
 - **Way of working:** the user writes the code and does the installations; Claude explains and reviews. Every step has a "done" criterion. The full solution is given only on request.
 - **Notes:** no separate learning log. Claude writes the interview questions and answers in `docs/interview.md`.
 - **Comparison:** Java is not compared with C#.
@@ -52,3 +48,10 @@ Then Stage 1: plain Java without Spring, first class `Money`.
 - **`~/.m2/repository`:** the local repository where downloaded libraries are stored.
 - **`mvn` / `mvnw`:** `mvn` runs the Maven installed on the computer; `mvnw` (Maven Wrapper) runs the version specified by the project, downloading it if needed.
 - **`.gitignore`:** lists the files Git does not track; `git check-ignore -v <file>` shows which rule matches.
+- **Staging area:** `git add` selects the changes for the next commit; `git commit` records them.
+- **Conventional Commits:** `type: what was done`; common types are `feat`, `fix`, `docs`, `test`, `chore`.
+- **Remote / push:** a remote is the address of another copy of the repo (`origin`); `git push` sends commits to it.
+- **Git hash algorithm:** both sides must use the same one; our first push failed because the GitHub repo was SHA-256 and the local one SHA-1.
+- **`record`:** generates the constructor, accessors, `equals`, `hashCode` and `toString`; validation goes into the compact constructor.
+- **`BigDecimal`:** create it from a string, not a `double`; it is immutable, so use the returned value; `equals` also compares the scale, `compareTo` does not.
+- **`assertThrows`:** takes the exception class and a lambda, so that JUnit runs the code and catches the exception.
