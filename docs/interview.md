@@ -90,3 +90,14 @@ The caller gets an unmodifiable copy, so adding to or removing from it is not po
 
 ### When are two `List` objects equal?
 When they have the same size and the elements at each position are equal. The order matters, so `List.of("b", "a")` is not equal to `List.of("a", "b")`. The implementation does not matter: an `ArrayList` can be equal to a list made with `List.of`.
+
+## Stage 2: Spring basics
+
+### What is a bean, and how does Spring find our classes?
+A bean is an object that the Spring container creates and manages. At startup, component scan looks in the package of the `@SpringBootApplication` class and below it for classes marked with `@Component` or an annotation based on it, such as `@Service` and `@Repository`. Being in the project is not enough: a class without such an annotation does not become a bean this way.
+
+### Why is `@Repository` on `InMemoryProductRepository` and not on the `ProductRepository` interface?
+To create a bean, Spring has to create an object, and an interface cannot be instantiated. So we mark the concrete class. `ProductService` still asks for the interface, and Spring passes the bean that implements it.
+
+### What does "required a bean of type ... that could not be found" mean?
+A class needs a dependency, but the container has no bean of that type. Common reasons are a missing annotation or a class outside the scanned packages. The application fails at startup, so we notice the problem early.

@@ -3,7 +3,7 @@
 Last updated: 2026-12-27. All stages are listed in `roadmap.md`.
 
 ## Current position
-**Stage 2, Spring basics** (Stage 1 is finished, `v0.1.0` is released)
+**Stage 2, Step 2.2** (bean scope and lifecycle)
 
 ### Stage 0 (finished)
 - [x] JDK (Temurin 25.0.5.1 LTS), `JAVA_HOME` and the VS Code Java extensions are set up.
@@ -24,13 +24,17 @@ Last updated: 2026-12-27. All stages are listed in `roadmap.md`.
 - [x] `ProductRepository`, `InMemoryProductRepository`, `ProductNotFoundException`, `ProductService` (`getById`, `search`) written, reviewed and tested; 25 tests pass in total.
 - [x] The user explained when "not found" is an error and who decides it.
 
-### Now
+### Release `v0.1.0` (finished)
 - [x] Stage 1 interview questions answered and written to `interview.md`.
 - [x] `v0.1.0` tagged and pushed. Its `pom.xml` still says `0.0.1-SNAPSHOT`; the tag is left as it is.
-- [ ] **Resume here:** set the version on `develop` to `0.2.0-SNAPSHOT` (it is `0.1.0-SNAPSHOT` now), then start Stage 2.
+- [x] `develop` is at `0.2.0-SNAPSHOT`.
+
+### Step 2.1 (finished)
+- [x] `ProductService` (`@Service`) and `InMemoryProductRepository` (`@Repository`) are beans; `ProductWiringTest` shows that Spring connects them; 26 tests pass in total.
+- [x] Removed `@Repository` for a moment, read the "required a bean" error and explained it.
 
 ### Next
-- [ ] Stage 2, first step: let Spring create and connect `ProductService` and `InMemoryProductRepository`.
+- [ ] **Resume here:** Step 2.2, bean scope and lifecycle. Not started yet.
 
 ## Decisions made
 - **Pace:** the user already knows basic OOP (class, constructor, `this`, getters). Skip it; give larger tasks and focus on what is specific to Java and Spring.
@@ -82,3 +86,6 @@ Last updated: 2026-12-27. All stages are listed in `roadmap.md`.
 - **Dependency inversion / dependency injection:** inversion is the principle (depend on an interface, not on a concrete class); injection is the technique (receive the object from outside, here through the constructor into a `final` field). In Stage 2 the Spring container will do the injection (IoC).
 - **SemVer:** `MAJOR.MINOR.PATCH`: breaking change, new feature, bug fix; `0.x` means the API is not stable yet.
 - **Git tag:** a permanent name for one commit; we use it to mark a release, for example `v0.1.0`.
+- **Spring container (`ApplicationContext`):** creates the objects of the application and connects them.
+- **Bean:** an object that is created and managed by the Spring container.
+- **Component scan:** Spring looks for classes marked with `@Component`, `@Service` or `@Repository` in the package of `ShopApiApplication` and below, and makes beans from them.
