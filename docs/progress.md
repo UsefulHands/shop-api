@@ -1,37 +1,47 @@
 # Progress
 
-Last updated: 2026-12-26. All stages are listed in `roadmap.md`.
+Last updated: 2026-12-27. All stages are listed in `roadmap.md`.
 
 ## Current position
-**Stage 0, Step 0.3** (Git and interview notes)
+**Stage 1, release `v0.1.0`** (all steps and interview questions are finished)
 
-### Done
-- [x] JDK installed: Temurin 25.0.5.1 LTS; `java` and `javac` work.
-- [x] `JAVA_HOME` set: `D:\Java\jdk-25\`
-- [x] Skeleton generated with Spring Initializr: Maven, Spring Boot 4.2.1, Java 25, no extra dependencies. Base package: `io.github.usefulhands.shop`.
-- [x] First test passed (1 test, 0 failures).
+### Stage 0 (finished)
+- [x] JDK (Temurin 25.0.5.1 LTS), `JAVA_HOME` and the VS Code Java extensions are set up.
+- [x] Skeleton generated with Spring Initializr: Maven, Spring Boot 4.2.1, Java 25. Base package: `io.github.usefulhands.shop`.
+- [x] First test passed.
+- [x] `Hello.java` compiled and run by hand; `pom.xml` explained.
+- [x] `.env` ignored, `docs/interview.md` created, first commit pushed to the public GitHub repo.
 
-### Step 0.2 (finished)
-- [x] Check whether Extension Pack for Java is installed in VS Code.
-- [x] `Hello.java` exercise (from Step 0.1): in a separate `java-playground` folder, compile and run it by hand with `javac` and `java`, then delete a semicolon and read the error.
-- [x] Answer in your own words: what is `pom.xml` for?
+### Step 1.1 (finished)
+- [x] `Money` written as a `record` with validation, `add`, `subtract`, `multiply`; 5 `Money` tests pass.
 
-### Now: Step 0.3
-- [x] Add `.env` to `.gitignore` (before the first commit).
-- [x] Create `docs/interview.md`.
-- [x] `git init`.
-- [x] Rename the branch to `main`.
-- [ ] First commit, public GitHub repo, push.
+### Step 1.2 (finished)
+- [x] `Product` (identity by `id`) and `Cart` (`Map` + stream total) written, reviewed and tested; 17 tests pass in total.
 
-Then Stage 1: plain Java without Spring, first class `Money`.
+### Step 1.3 (finished)
+- [x] Use `1000L` in the `Product` equality tests; check `quantityOf` in `sameProductAdd`.
+- [x] `changePrice` rejects a different currency, with a test.
+- [x] `ProductRepository`, `InMemoryProductRepository`, `ProductNotFoundException`, `ProductService` (`getById`, `search`) written, reviewed and tested; 25 tests pass in total.
+- [x] The user explained when "not found" is an error and who decides it.
+
+### Now
+- [x] Stage 1 interview questions answered and written to `interview.md`.
+- [ ] **Resume here:** the user releases `v0.1.0`: `CHANGELOG.md`, version in `pom.xml`, PR from `develop` to `main`, tag; then sets `0.2.0-SNAPSHOT` on `develop`.
+
+### Next
+- [ ] Stage 2: Spring basics.
 
 ## Decisions made
+- **Pace:** the user already knows basic OOP (class, constructor, `this`, getters). Skip it; give larger tasks and focus on what is specific to Java and Spring.
 - **Way of working:** the user writes the code and does the installations; Claude explains and reviews. Every step has a "done" criterion. The full solution is given only on request.
 - **Notes:** no separate learning log. Claude writes the interview questions and answers in `docs/interview.md`.
 - **Comparison:** Java is not compared with C#.
 - **Maven skeleton created early:** it was planned for Stage 2, but was moved forward so that JUnit is ready and the project does not have to be migrated later. Stage 1 will still not use Spring.
 - **Dependencies** are added as they are needed, learning what each one does.
 - **Package name:** `io.github.usefulhands`; the reverse of the domain name (`usefulhands.github.io`), can be changed later.
+- **Package layout:** feature packages sit directly under the base package (`product`, `cart`), without a `features` folder.
+- **Branches:** daily work is on `develop`.
+- **Product currency is fixed:** `changePrice` must keep the currency; otherwise `Cart.total()` fails later. Orders will store their own copy of the price.
 
 ## Concepts discussed
 - **JDK / JRE / JVM:** JDK = development tools + JRE; JRE = standard libraries + JVM; the JVM runs bytecode. Newer JDKs have no separate `jre` folder.
@@ -52,3 +62,22 @@ Then Stage 1: plain Java without Spring, first class `Money`.
 - **`~/.m2/repository`:** the local repository where downloaded libraries are stored.
 - **`mvn` / `mvnw`:** `mvn` runs the Maven installed on the computer; `mvnw` (Maven Wrapper) runs the version specified by the project, downloading it if needed.
 - **`.gitignore`:** lists the files Git does not track; `git check-ignore -v <file>` shows which rule matches.
+- **Staging area:** `git add` selects the changes for the next commit; `git commit` records them.
+- **Conventional Commits:** `type: what was done`; common types are `feat`, `fix`, `docs`, `test`, `chore`.
+- **Remote / push:** a remote is the address of another copy of the repo (`origin`); `git push` sends commits to it.
+- **Git hash algorithm:** both sides must use the same one; our first push failed because the GitHub repo was SHA-256 and the local one SHA-1.
+- **`record`:** generates the constructor, accessors, `equals`, `hashCode` and `toString`; validation goes into the compact constructor.
+- **`BigDecimal`:** create it from a string, not a `double`; it is immutable, so use the returned value; `equals` also compares the scale, `compareTo` does not.
+- **`assertThrows`:** takes the exception class and a lambda, so that JUnit runs the code and catches the exception.
+- **`equals` / `hashCode`:** override both, using the same fields; a `HashMap` finds a key by `hashCode` first, then `equals`.
+- **`==` on objects:** compares references; `Long` values from -128 to 127 are cached, so `==` can seem to work.
+- **Streams:** `map` converts each element, `reduce` combines them into one value.
+- **`@ParameterizedTest`:** runs the same test with several values.
+- **`Optional<T>`:** a return type that says "there may be no result"; the caller has to handle the empty case, for example with `orElseThrow`.
+- **Unchecked exception:** extends `RuntimeException`; callers are not forced to catch it or declare it with `throws`.
+- **Constructor injection:** a class receives its dependencies through the constructor, typed as an interface, instead of creating them itself.
+- **Interface / `implements`:** the interface lists which methods exist; a class that `implements` it writes their bodies and chooses how the data is stored.
+- **`List.equals`:** compares size, order and each element with `equals`, whatever the list implementation is; arrays do not override `equals`, so they need `assertArrayEquals`.
+- **Dependency inversion / dependency injection:** inversion is the principle (depend on an interface, not on a concrete class); injection is the technique (receive the object from outside, here through the constructor into a `final` field). In Stage 2 the Spring container will do the injection (IoC).
+- **SemVer:** `MAJOR.MINOR.PATCH`: breaking change, new feature, bug fix; `0.x` means the API is not stable yet.
+- **Git tag:** a permanent name for one commit; we use it to mark a release, for example `v0.1.0`.
