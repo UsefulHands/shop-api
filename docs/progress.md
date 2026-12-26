@@ -3,7 +3,7 @@
 Last updated: 2026-12-26. All stages are listed in `roadmap.md`.
 
 ## Current position
-**Stage 1, Step 1.2** (`Product` and `Cart`)
+**Stage 1, Step 1.3** (product repository and service)
 
 ### Stage 0 (finished)
 - [x] JDK (Temurin 25.0.5.1 LTS), `JAVA_HOME` and the VS Code Java extensions are set up.
@@ -15,10 +15,16 @@ Last updated: 2026-12-26. All stages are listed in `roadmap.md`.
 ### Step 1.1 (finished)
 - [x] `Money` written as a `record` with validation, `add`, `subtract`, `multiply`; 5 `Money` tests pass.
 
-### Now: Step 1.2, plain Java without Spring
-- [ ] `Product` in `features/product`: `equals`/`hashCode` based on `id`.
-- [ ] `Cart` in `features/cart`: product quantities in a `Map`, total with a stream.
-- [ ] Tests for both.
+### Step 1.2 (finished)
+- [x] `Product` (identity by `id`) and `Cart` (`Map` + stream total) written, reviewed and tested; 17 tests pass in total.
+
+### Now: Step 1.3, plain Java without Spring
+- [ ] Use `1000L` in the `Product` equality tests; check `quantityOf` in `sameProductAdd`.
+- [ ] `changePrice` rejects a different currency, with a test.
+- [ ] `ProductRepository` interface, `InMemoryProductRepository`, `ProductNotFoundException`, `ProductService`, with tests.
+
+### Next
+- [ ] Stage 1 interview questions, then release `v0.1.0`.
 
 ## Decisions made
 - **Pace:** the user already knows basic OOP (class, constructor, `this`, getters). Skip it; give larger tasks and focus on what is specific to Java and Spring.
@@ -28,6 +34,9 @@ Last updated: 2026-12-26. All stages are listed in `roadmap.md`.
 - **Maven skeleton created early:** it was planned for Stage 2, but was moved forward so that JUnit is ready and the project does not have to be migrated later. Stage 1 will still not use Spring.
 - **Dependencies** are added as they are needed, learning what each one does.
 - **Package name:** `io.github.usefulhands`; the reverse of the domain name (`usefulhands.github.io`), can be changed later.
+- **Package layout:** feature packages sit directly under the base package (`product`, `cart`), without a `features` folder.
+- **Branches:** daily work is on `develop`.
+- **Product currency is fixed:** `changePrice` must keep the currency; otherwise `Cart.total()` fails later. Orders will store their own copy of the price.
 
 ## Concepts discussed
 - **JDK / JRE / JVM:** JDK = development tools + JRE; JRE = standard libraries + JVM; the JVM runs bytecode. Newer JDKs have no separate `jre` folder.
@@ -55,3 +64,7 @@ Last updated: 2026-12-26. All stages are listed in `roadmap.md`.
 - **`record`:** generates the constructor, accessors, `equals`, `hashCode` and `toString`; validation goes into the compact constructor.
 - **`BigDecimal`:** create it from a string, not a `double`; it is immutable, so use the returned value; `equals` also compares the scale, `compareTo` does not.
 - **`assertThrows`:** takes the exception class and a lambda, so that JUnit runs the code and catches the exception.
+- **`equals` / `hashCode`:** override both, using the same fields; a `HashMap` finds a key by `hashCode` first, then `equals`.
+- **`==` on objects:** compares references; `Long` values from -128 to 127 are cached, so `==` can seem to work.
+- **Streams:** `map` converts each element, `reduce` combines them into one value.
+- **`@ParameterizedTest`:** runs the same test with several values.
