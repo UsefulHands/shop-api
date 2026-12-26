@@ -34,3 +34,20 @@ The dependency is available only when compiling and running tests. It is not pac
 
 ### Why are `target/` and `.env` in `.gitignore`?
 For different reasons. `target/` is build output and can be produced again from the source. `.env` holds secrets such as passwords. A secret that was committed stays in the Git history even if the file is deleted later, so it must be treated as leaked and replaced.
+
+## Stage 1: Core Java
+
+### Why does `findById` return an `Optional`, while the service throws the exception?
+For the repository, "not found" is a normal result, not an error. What it means depends on the caller: in `getById` a missing product is an error, but when creating a product, a missing id is what we want. So the repository reports the result and the service decides.
+
+### Why does `ProductService` depend on the `ProductRepository` interface and not on `InMemoryProductRepository`?
+The service only needs to know which methods exist, not where the products are stored. Because it receives the repository through its constructor, we can switch from memory to a database, or pass a simple implementation in tests, without changing the service.
+
+### What is the difference between dependency inversion and dependency injection?
+Dependency inversion is a design principle: `ProductService` depends on an abstraction (`ProductRepository`), and the concrete `InMemoryProductRepository` depends on that abstraction too, by implementing it. Dependency injection is a technique: the object a class needs is given to it from outside, instead of being created inside with `new`. We use both: the interface gives the inversion, the constructor does the injection.
+
+### Why do we use constructor injection with a `final` field?
+The service cannot be created without its repository, and `final` means the reference cannot be replaced later. The dependencies are visible in the constructor, and a test can pass its own implementation without Spring.
+
+### Who creates and passes the dependencies?
+In Stage 1 we do it by hand: `new ProductService(new InMemoryProductRepository())`. In a Spring application, the Spring container creates the objects it manages (beans) and passes them to the constructors. Handing this control over to the container is called inversion of control (IoC).

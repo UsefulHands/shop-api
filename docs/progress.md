@@ -1,9 +1,9 @@
 # Progress
 
-Last updated: 2026-12-26. All stages are listed in `roadmap.md`.
+Last updated: 2026-12-27. All stages are listed in `roadmap.md`.
 
 ## Current position
-**Stage 1, Step 1.3** (product repository and service)
+**Stage 1, interview questions** (Step 1.3 is finished)
 
 ### Stage 0 (finished)
 - [x] JDK (Temurin 25.0.5.1 LTS), `JAVA_HOME` and the VS Code Java extensions are set up.
@@ -18,13 +18,14 @@ Last updated: 2026-12-26. All stages are listed in `roadmap.md`.
 ### Step 1.2 (finished)
 - [x] `Product` (identity by `id`) and `Cart` (`Map` + stream total) written, reviewed and tested; 17 tests pass in total.
 
-### Now: Step 1.3, plain Java without Spring
+### Step 1.3 (finished)
 - [x] Use `1000L` in the `Product` equality tests; check `quantityOf` in `sameProductAdd`.
 - [x] `changePrice` rejects a different currency, with a test.
-- [ ] **Resume here:** `ProductRepository` interface, `InMemoryProductRepository`, `ProductNotFoundException`, `ProductService` (`getById`, `search`), with tests. Not started yet.
+- [x] `ProductRepository`, `InMemoryProductRepository`, `ProductNotFoundException`, `ProductService` (`getById`, `search`) written, reviewed and tested; 25 tests pass in total.
+- [x] The user explained when "not found" is an error and who decides it.
 
-### Next
-- [ ] Stage 1 interview questions, then release `v0.1.0`.
+### Now
+- [ ] **Resume here:** the user commits Step 1.3; then finish the Stage 1 interview questions (five are already in `interview.md`) and release `v0.1.0`.
 
 ## Decisions made
 - **Pace:** the user already knows basic OOP (class, constructor, `this`, getters). Skip it; give larger tasks and focus on what is specific to Java and Spring.
@@ -68,3 +69,9 @@ Last updated: 2026-12-26. All stages are listed in `roadmap.md`.
 - **`==` on objects:** compares references; `Long` values from -128 to 127 are cached, so `==` can seem to work.
 - **Streams:** `map` converts each element, `reduce` combines them into one value.
 - **`@ParameterizedTest`:** runs the same test with several values.
+- **`Optional<T>`:** a return type that says "there may be no result"; the caller has to handle the empty case, for example with `orElseThrow`.
+- **Unchecked exception:** extends `RuntimeException`; callers are not forced to catch it or declare it with `throws`.
+- **Constructor injection:** a class receives its dependencies through the constructor, typed as an interface, instead of creating them itself.
+- **Interface / `implements`:** the interface lists which methods exist; a class that `implements` it writes their bodies and chooses how the data is stored.
+- **`List.equals`:** compares size, order and each element with `equals`, whatever the list implementation is; arrays do not override `equals`, so they need `assertArrayEquals`.
+- **Dependency inversion / dependency injection:** inversion is the principle (depend on an interface, not on a concrete class); injection is the technique (receive the object from outside, here through the constructor into a `final` field). In Stage 2 the Spring container will do the injection (IoC).
