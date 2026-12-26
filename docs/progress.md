@@ -19,9 +19,9 @@ Last updated: 2026-12-26. All stages are listed in `roadmap.md`.
 - [x] `Product` (identity by `id`) and `Cart` (`Map` + stream total) written, reviewed and tested; 17 tests pass in total.
 
 ### Now: Step 1.3, plain Java without Spring
-- [ ] Use `1000L` in the `Product` equality tests; check `quantityOf` in `sameProductAdd`.
-- [ ] `changePrice` rejects a different currency, with a test.
-- [ ] `ProductRepository` interface, `InMemoryProductRepository`, `ProductNotFoundException`, `ProductService`, with tests.
+- [x] Use `1000L` in the `Product` equality tests; check `quantityOf` in `sameProductAdd`.
+- [x] `changePrice` rejects a different currency, with a test.
+- [ ] **Resume here:** `ProductRepository` interface, `InMemoryProductRepository`, `ProductNotFoundException`, `ProductService` (`getById`, `search`), with tests. Not started yet.
 
 ### Next
 - [ ] Stage 1 interview questions, then release `v0.1.0`.
