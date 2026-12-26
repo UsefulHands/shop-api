@@ -3,7 +3,7 @@
 Last updated: 2026-12-27. All stages are listed in `roadmap.md`.
 
 ## Current position
-**Stage 1, interview questions** (Step 1.3 is finished)
+**Stage 1, release `v0.1.0`** (all steps and interview questions are finished)
 
 ### Stage 0 (finished)
 - [x] JDK (Temurin 25.0.5.1 LTS), `JAVA_HOME` and the VS Code Java extensions are set up.
@@ -25,7 +25,11 @@ Last updated: 2026-12-27. All stages are listed in `roadmap.md`.
 - [x] The user explained when "not found" is an error and who decides it.
 
 ### Now
-- [ ] **Resume here:** the user commits Step 1.3; then finish the Stage 1 interview questions (five are already in `interview.md`) and release `v0.1.0`.
+- [x] Stage 1 interview questions answered and written to `interview.md`.
+- [ ] **Resume here:** the user releases `v0.1.0`: `CHANGELOG.md`, version in `pom.xml`, PR from `develop` to `main`, tag; then sets `0.2.0-SNAPSHOT` on `develop`.
+
+### Next
+- [ ] Stage 2: Spring basics.
 
 ## Decisions made
 - **Pace:** the user already knows basic OOP (class, constructor, `this`, getters). Skip it; give larger tasks and focus on what is specific to Java and Spring.
@@ -75,3 +79,5 @@ Last updated: 2026-12-27. All stages are listed in `roadmap.md`.
 - **Interface / `implements`:** the interface lists which methods exist; a class that `implements` it writes their bodies and chooses how the data is stored.
 - **`List.equals`:** compares size, order and each element with `equals`, whatever the list implementation is; arrays do not override `equals`, so they need `assertArrayEquals`.
 - **Dependency inversion / dependency injection:** inversion is the principle (depend on an interface, not on a concrete class); injection is the technique (receive the object from outside, here through the constructor into a `final` field). In Stage 2 the Spring container will do the injection (IoC).
+- **SemVer:** `MAJOR.MINOR.PATCH`: breaking change, new feature, bug fix; `0.x` means the API is not stable yet.
+- **Git tag:** a permanent name for one commit; we use it to mark a release, for example `v0.1.0`.
