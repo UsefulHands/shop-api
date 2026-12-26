@@ -33,8 +33,11 @@ Last updated: 2026-12-27. All stages are listed in `roadmap.md`.
 - [x] `ProductService` (`@Service`) and `InMemoryProductRepository` (`@Repository`) are beans; `ProductWiringTest` shows that Spring connects them; 26 tests pass in total.
 - [x] Removed `@Repository` for a moment, read the "required a bean" error and explained it.
 
+### Now: Step 2.2, bean scope and lifecycle
+- [ ] **Resume here:** `sameRepositoryEveryTime` test with `assertSame`; try `@Scope("prototype")` and explain why `ProductWiringTest` fails; print from the constructor, `@PostConstruct` and `@PreDestroy`, then remove the experiments. Task explained; the user is writing the code.
+
 ### Next
-- [ ] **Resume here:** Step 2.2, bean scope and lifecycle. Not started yet.
+- [ ] Step 2.3: auto-configuration and profiles.
 
 ## Decisions made
 - **Pace:** the user already knows basic OOP (class, constructor, `this`, getters). Skip it; give larger tasks and focus on what is specific to Java and Spring.
@@ -89,3 +92,7 @@ Last updated: 2026-12-27. All stages are listed in `roadmap.md`.
 - **Spring container (`ApplicationContext`):** creates the objects of the application and connects them.
 - **Bean:** an object that is created and managed by the Spring container.
 - **Component scan:** Spring looks for classes marked with `@Component`, `@Service` or `@Repository` in the package of `ShopApiApplication` and below, and makes beans from them.
+- **Bean scope:** `singleton` (the default) means one object per container, shared by everyone; `prototype` means a new object each time the bean is requested.
+- **Singleton beans and state:** many threads use the same object at once, so do not keep request-specific data in its fields.
+- **Bean lifecycle:** constructor (with its dependencies), `@PostConstruct`, use, `@PreDestroy` when the container closes; Spring does not call `@PreDestroy` on prototype beans.
+- **State shared between tests:** a repository made with `new` in the test method starts empty; a Spring bean is shared, because Spring reuses the same container for `@SpringBootTest` classes with the same configuration.
