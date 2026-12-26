@@ -5,6 +5,9 @@ import java.util.Locale;
 import java.util.Objects;
 import java.util.Optional;
 
+import org.springframework.stereotype.Service;
+
+@Service
 public class ProductService {
     private final ProductRepository productRepository;
 
