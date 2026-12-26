@@ -26,12 +26,19 @@ public class Product {
 
     public void changePrice(Money price) {
         checkPrice(price);
+        checkCurrency(price);
         this.price = price;
     }
 
     private void checkPrice(Money price) {
         if(price == null) {
             throw new IllegalArgumentException("price can't be null");
+        }
+    }
+
+    private void checkCurrency(Money price) {
+        if(!this.price.currency().equals(price.currency())) {
+            throw new IllegalArgumentException("Currency can't be changed");
         }
     }
 

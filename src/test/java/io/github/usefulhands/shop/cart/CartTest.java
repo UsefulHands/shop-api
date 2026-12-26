@@ -27,6 +27,7 @@ public class CartTest {
         c.add(b, 3);
 
         assertEquals(new Money(new BigDecimal("5"), TRY), c.total());
+        assertEquals(5, c.quantityOf(a));
     }
 
     @Test

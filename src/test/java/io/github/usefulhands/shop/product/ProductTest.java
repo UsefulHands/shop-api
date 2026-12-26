@@ -13,19 +13,20 @@ import io.github.usefulhands.shop.common.Money;
 
 public class ProductTest {
     private static final Currency TRY = Currency.getInstance("TRY");
+    private static final Currency USD = Currency.getInstance("USD");
     
     @Test
     public void sameIdProductEquals() {
-        Product a = new Product(1L, "ProductA", new Money(new BigDecimal("0.55"), TRY));
-        Product b = new Product(1L, "ProductB", new Money(new BigDecimal("0.75"), TRY));
+        Product a = new Product(1000L, "ProductA", new Money(new BigDecimal("0.55"), TRY));
+        Product b = new Product(1000L, "ProductB", new Money(new BigDecimal("0.75"), TRY));
 
         assertEquals(a, b);
     }
 
     @Test
     public void sameIdProductHashEquals() {
-        Product a = new Product(1L, "ProductA", new Money(new BigDecimal("0.55"), TRY));
-        Product b = new Product(1L, "ProductB", new Money(new BigDecimal("0.75"), TRY));
+        Product a = new Product(1000L, "ProductA", new Money(new BigDecimal("0.55"), TRY));
+        Product b = new Product(1000L, "ProductB", new Money(new BigDecimal("0.75"), TRY));
 
         assertEquals(a.hashCode(), b.hashCode());
     }
@@ -41,5 +42,12 @@ public class ProductTest {
     @Test
     public void emptyNameThrowsException() {
         assertThrows(IllegalArgumentException.class, () -> new Product(1L, "", new Money(new BigDecimal("0.55"), TRY)));
+    }
+
+    @Test
+    public void changeProductCurrencyThrowsException() {
+        Product a1 = new Product(1L, "ProductA", new Money(new BigDecimal("0.55"), TRY));
+
+        assertThrows(IllegalArgumentException.class, () -> a1.changePrice(new Money(new BigDecimal("0.1"), USD)));
     }
 }
