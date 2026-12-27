@@ -101,3 +101,70 @@ To create a bean, Spring has to create an object, and an interface cannot be ins
 
 ### What does "required a bean of type ... that could not be found" mean?
 A class needs a dependency, but the container has no bean of that type. Common reasons are a missing annotation or a class outside the scanned packages. The application fails at startup, so we notice the problem early.
+
+
+### What is the difference between `singleton` and `prototype` scope?
+`singleton` is the default: the container creates one object and gives it to everyone who needs it. With `prototype`, the container creates a new object each time the bean is requested. We saw this with `assertSame`: it passed with the default scope and failed with `@Scope("prototype")`.
+
+### Why should a singleton bean not keep request-specific data in its fields?
+Many threads use the same object at once. If one request writes its data into a field, another request can read or overwrite it. Such data belongs in method parameters and local variables.
+
+### What are the steps in the life of a bean?
+Spring calls the constructor with the dependencies, then the `@PostConstruct` method. The bean is then used, and `@PreDestroy` runs when the container closes. Spring does not call `@PreDestroy` on prototype beans.
+
+### When do we need `@Autowired`?
+It marks where Spring should inject a bean. A class with a single constructor does not need it, because Spring uses that constructor anyway. Our test classes need it on their fields.
+
+### Why are `Product` and `Category` not beans?
+They hold data: there are many of them, each with its own values, and our code creates them with `new`. Beans are the objects that do the work, such as services and repositories.
+
+### What is auto-configuration?
+Spring Boot creates common beans by itself when their conditions hold, for example when a library is on the classpath. If we define our own bean, it usually replaces the default one. Running with `--debug` prints the condition report, which shows what was applied or skipped and why. A negative match there is not an error.
+
+### When do we use `@Profile`, and when `application-dev.properties`?
+If only values differ between environments, use a profile-specific properties file: it is read when `dev` is active and overrides `application.properties`. If the existence or behaviour of a bean differs, use `@Profile`. Our `SampleProductLoader` exists only in `dev`, so it uses `@Profile("dev")`.
+
+### What is a `CommandLineRunner`?
+A bean whose `run` method Spring Boot calls once at startup, after the container is ready. We use it to load the sample products.
+
+### What is the difference between `application.properties` and `pom.xml`?
+`application.properties` holds settings of the running application. `pom.xml` is for the build: the libraries, the plugins and the Java version.
+
+### Can one Spring test see data saved by another?
+Yes. Spring reuses the same container for `@SpringBootTest` classes with the same configuration, so they share the singleton repository. A different active profile means a separate container: that is why `ProductWiringTest` does not see the sample products. A repository created with `new` in the test method always starts empty.
+
+### Why use `assertSame(a, b)` instead of `assertTrue(a == b)`?
+Both check that the two references point to the same object. When `assertSame` fails, its message shows both objects; `assertTrue` only says that it expected `true`.
+
+### Why use `AtomicLong` for ids instead of `id++` on a field?
+`id++` is three steps: read, add, write. Two threads can read the same value and get the same id. `incrementAndGet()` increases and returns the value as one step.
+
+### What is the difference between `HashMap` and `ConcurrentHashMap`?
+Many threads can safely use a `ConcurrentHashMap` at once; a `HashMap` is not safe for that. `ConcurrentHashMap` does not accept `null` keys or values. Neither of them keeps the insertion order.
+
+### With a `ConcurrentHashMap`, is "check, then save" safe?
+No. Each single call is atomic, but these are two calls, and another thread can get in between. Two requests could both see that a category name is free and both save it. A unique constraint in the database closes this gap.
+
+### Which map is both ordered and thread-safe?
+`ConcurrentSkipListMap` keeps its entries sorted by key. For insertion order, there is `Collections.synchronizedMap(new LinkedHashMap<>())`: it uses one lock for all calls, and we must lock it ourselves while iterating. The JDK has no concurrent `LinkedHashMap`.
+
+### What do the controller, the service and the repository each do?
+The controller speaks HTTP. The service applies the business rules and throws when one is broken. The repository only stores and finds data, and returns an `Optional` when there may be no result. Each layer calls only the one below it.
+
+### What should service methods return?
+Create and update return the resulting object. Get returns the object or throws. List returns a `List`, empty if there is nothing. Delete returns `void`. HTTP status codes are the controller's job, not the service's.
+
+### Where do we validate data, and why in two places?
+The check on the DTO (`@NotBlank` with `@Valid`) gives the API user a clear 400 answer. The check in the constructor of the class, for example `Category`, protects the object whoever creates it. The layers in between do not repeat the check.
+
+### Why is "the name is not blank" checked in `Category`, but "the name is unique" in `CategoryService`?
+A `Category` can check its own name with the data it already has. Uniqueness concerns all categories, so the check needs the repository, and the service is the place that has it.
+
+### Should filtering be in the service or in the repository?
+Finding data belongs to the repository, so that a database can return only the matching rows. The service decides the rules, for example that a blank keyword gives an empty list.
+
+### How do you read a stack trace?
+The first line shows the exception type and message. The `at ...` lines show the calls, with the line that threw it on top. Look for the first line from our own package. If there is a `Caused by`, the last one is usually the real cause.
+
+### What does `String... args` mean?
+It is a varargs parameter: the caller can pass any number of values, and inside the method they are an array.

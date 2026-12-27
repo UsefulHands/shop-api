@@ -3,7 +3,7 @@
 Last updated: 2026-12-27. All stages are listed in `roadmap.md`.
 
 ## Current position
-**Stage 2, Step 2.3** (auto-configuration and profiles)
+**Stage 2, Step 2.4** (category feature)
 
 ### Stage 0 (finished)
 - [x] JDK (Temurin 25.0.5.1 LTS), `JAVA_HOME` and the VS Code Java extensions are set up.
@@ -38,19 +38,28 @@ Last updated: 2026-12-27. All stages are listed in `roadmap.md`.
 - [x] Lifecycle prints seen in order: constructor, `@PostConstruct`, `@PreDestroy`.
 - [x] Experiments removed, 27 tests pass, committed.
 
-### Now: Step 2.3, auto-configuration and profiles
+### Step 2.3 (finished)
 - [x] Condition report (`--debug`) read; the user explained the `JmxAutoConfiguration` entry.
 - [x] `SampleProductLoader` (`CommandLineRunner`, `@Profile("dev")`) and `SampleProductLoaderTest` (`@ActiveProfiles("dev")`) written; 28 tests pass in total.
-- [ ] **Resume here:** check the product name in `SampleProductLoaderTest`, print the product count in the loader, commit; the user answers whether `ProductWiringTest` sees the sample products and why.
+- [x] The test checks the result size and the product name; the user explained why `ProductWiringTest` does not see the sample products (different profile, so a separate container with its own repository).
+
+### Now: Step 2.4, category feature
+- [x] `category` package written by the user (`Category`, `CategoryRepository`, `InMemoryCategoryRepository`, `CategoryNotFoundException`, `CategoryService` with `create` and `getById`) and reviewed; the 28 existing tests still pass.
+- [x] Review fixes done (`private final` fields, `@Override`).
+- [x] `CategoryTest` and `CategoryServiceTest` written by the user and reviewed; 42 tests pass in total.
+- [x] The user explained why the unique name rule is in `CategoryService` and not in `Category`: it concerns many categories, not one.
+- [ ] **Resume here:** commit the category feature; then, in a separate commit, make `InMemoryProductRepository` thread-safe (`ConcurrentSkipListMap`).
 
 ### Next
-- [ ] Plan the category feature (Stage 2).
+- [ ] Step 2.5: connect products to categories; `product` uses `CategoryService`, not `CategoryRepository`.
+- [ ] Stage 2 interview questions and release `v0.2.0`.
+
 
 
 ## Decisions made
 - **Pace:** the user already knows basic OOP (class, constructor, `this`, getters). Skip it; give larger tasks and focus on what is specific to Java and Spring.
 - **Way of working:** the user writes the code and does the installations; Claude explains and reviews. Every step has a "done" criterion. The full solution is given only on request.
-- **Notes:** no separate learning log. Claude writes the interview questions and answers in `docs/questions.md`.
+- **Notes:** no separate learning log. Claude writes the interview questions and answers in `docs/questions.md`, and adds the questions the user asks during a step right away, without waiting for the end of the stage.
 - **Comparison:** Java is not compared with C#.
 - **Maven skeleton created early:** it was planned for Stage 2, but was moved forward so that JUnit is ready and the project does not have to be migrated later. Stage 1 will still not use Spring.
 - **Dependencies** are added as they are needed, learning what each one does.
@@ -70,7 +79,7 @@ Last updated: 2026-12-27. All stages are listed in `roadmap.md`.
 - **GC (garbage collector):** part of the JVM; frees the memory of objects that are no longer reachable.
 - **Naming:** packages lowercase, classes PascalCase, methods and variables camelCase, constants UPPER_SNAKE_CASE.
 - **Spring Initializr:** generates the project skeleton.
-- **Maven:** build and dependency management tool; downloads libraries, compiles, tests, packages.
+- **Maven:** build and dependency management tool; downloads libraries, compiles, tests, packages. It does not replace the JDK: it uses the JDK compiler and the JVM in the right order with the right classpath, and Maven itself runs on the JVM.
 - **`pom.xml`:** Maven's configuration file; dependencies are declared with `groupId`, `artifactId`, `version`.
 - **`<parent>`:** our `pom.xml` inherits settings from the Spring Boot parent, including tested library versions; that is why our dependencies have no `<version>`.
 - **`<scope>test</scope>`:** the library is used only for tests and is not packaged with the application.
@@ -113,3 +122,14 @@ Last updated: 2026-12-27. All stages are listed in `roadmap.md`.
 - **`application.properties`:** settings of the running application, for example `spring.jmx.enabled=true`; `pom.xml` is for the build and the libraries.
 - **Profile-specific settings:** `application-dev.properties` is read only when `dev` is active and overrides `application.properties`. If only values differ, use properties; if the existence or behaviour of a bean differs, use `@Profile`.
 - **Varargs (`String... args`):** the caller can pass any number of values; inside the method it is an array.
+- **`AtomicLong`:** a counter that is safe when many threads use it at once; `incrementAndGet()` increases and returns the value as one step, while `id++` on a field is three steps (read, add, write), so two threads can get the same id.
+- **What should not be a bean:** objects that hold data, such as `Product` and `Category`; there are many of them, each with its own values, and our code creates them with `new`. Beans are the objects that do the work, such as services and repositories.
+- **`ConcurrentHashMap`:** a `Map` that many threads can safely use at once; `HashMap` and `LinkedHashMap` are not safe for that. It does not keep insertion order and does not accept `null` keys or values.
+- **Atomic calls, not atomic sequences:** each single call on a `ConcurrentHashMap` is atomic, but "check, then save" is two calls, so another thread can get in between. For the unique category name, a database unique constraint will close this gap in Stage 3.
+- **Ordered and thread-safe maps:** the JDK has no concurrent `LinkedHashMap`. `Collections.synchronizedMap(new LinkedHashMap<>())` keeps insertion order with one lock for all calls (lock it yourself while iterating); `ConcurrentSkipListMap` keeps the entries sorted by key.
+- **What service methods return:** create and update return the resulting object, get returns the object or throws, list returns a `List` (empty if there is nothing), delete returns `void`. HTTP methods and status codes belong to the controller (Stage 3), not to the service.
+- **Stack trace:** the first line shows the exception type and message, the `at ...` lines show the calls, with the line that threw it on top. Find the first line from our own package; if there is a `Caused by`, the last one is usually the real cause.
+- **Layers:** the controller speaks HTTP, the service applies the business rules and throws when one is broken, the repository only stores and finds data and returns `Optional` when there may be no result. Each layer calls only the one below it.
+- **Where to validate:** the DTO check (Stage 3: `@NotBlank` with `@Valid`) gives the API user a clear 400 answer; the check in the constructor of `Category` protects the object whoever creates it. The layers in between do not repeat the check.
+- **Where to filter:** finding data belongs to the repository, so that a database can return only the matching rows; the service decides the rules (for example, a blank keyword gives an empty list). `ProductService.search` still filters in the service; move it to the repository in Stage 3 at the latest.
+- **`@BeforeEach`:** a method JUnit runs before every test method; use it for setup that all tests share. JUnit also creates a new object of the test class for each test, so fields are not shared between tests.
