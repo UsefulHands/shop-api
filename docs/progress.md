@@ -55,10 +55,16 @@ Last updated: 2026-12-28. All stages are listed in `roadmap.md`.
 - [x] Thread-safe repository committed.
 - [x] Test renamed to `throwsExceptionForNullId`.
 - [x] `Product` has a required `categoryId` (not `final`: the user decided that a product can move to another category; the method comes when it is needed); 45 tests pass in total.
-- [ ] Review fix: same `categoryId` for both products in `differentIdSameProductNotEquals`; commit.
-- [ ] **Resume here:** `ProductRepository.nextId()` and `ProductService.create(name, price, categoryId)`, with tests; `ProductService` uses `CategoryService`, not `CategoryRepository`.
-- [ ] `SampleProductLoader` creates its data through the services.
+- [x] Review fix: same `categoryId` for both products in `differentIdSameProductNotEquals`; commit.
+- [x] `ProductRepository.nextId()` and `ProductService.create(name, price, categoryId)` written with tests; `ProductService` uses `CategoryService`, not `CategoryRepository`; 48 tests pass in total.
+- [ ] **Resume here:** commit, then `SampleProductLoader` creates its data through the services.
 - [ ] The user explains why `ProductService` uses `CategoryService` and not `CategoryRepository`.
+
+### Small fixes to pick up along the way
+- [ ] `InMemoryCategoryRepository.findById(null)` throws `IllegalArgumentException`, with a `create` test for a `null` category id.
+- [ ] The missing category test also checks that nothing was saved.
+- [ ] `lastId` in `InMemoryProductRepository` is `final`; null check for `categoryService` in `ProductService`.
+- [ ] Clearer test names and `@BeforeEach` in `ProductServiceTest`.
 
 ### Next
 - [ ] Stage 2 interview questions and release `v0.2.0`.
@@ -67,6 +73,7 @@ Last updated: 2026-12-28. All stages are listed in `roadmap.md`.
 
 ## Decisions made
 - **Pace:** the user already knows basic OOP (class, constructor, `this`, getters). Skip it; give larger tasks and focus on what is specific to Java and Spring.
+- **Review fixes:** small fixes do not hold up a step; they go on a list and are done when a later step touches the same code. Only real bugs that block the step are fixed at once.
 - **Way of working:** the user writes the code and does the installations; Claude explains and reviews. Every step has a "done" criterion. The full solution is given only on request.
 - **Notes:** no separate learning log. Claude writes the interview questions and answers in `docs/questions.md`, and adds the questions the user asks during a step right away, without waiting for the end of the stage.
 - **Comparison:** Java is not compared with C#.

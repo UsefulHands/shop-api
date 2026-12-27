@@ -82,6 +82,12 @@ A `List` keeps its elements in order, allows duplicates and gives access by inde
 ### Why is `orElseThrow(...)` better than `get()` on an `Optional`?
 On an empty `Optional`, `get()` throws a general `NoSuchElementException`. With `orElseThrow(...)` we choose the exception, so the error says what was not found.
 
+### When does `orElseThrow` throw, and what does it return otherwise?
+It throws only when the `Optional` is empty. If there is a value, it takes the value out and returns it, so an `Optional<Category>` becomes a `Category`. The lambda only describes how to create the exception; it runs only in the empty case.
+
+### How does a chain such as `repository.findById(id).orElseThrow(...)` run, and what happens to the callers when it throws?
+Each method is called on the object returned by the previous one, from left to right. When an exception is thrown, the current method stops at that line and returns nothing. The exception goes to the caller, which stops too, and so on until a `catch` handles it. That is why `ProductService.create` saves nothing when `categoryService.getById` throws.
+
 ### What is the difference between `Optional.of` and `Optional.ofNullable`?
 `Optional.of(null)` throws a `NullPointerException`. `Optional.ofNullable(null)` returns an empty `Optional`. We use `ofNullable` in `findById` because `map.get(id)` can return `null`.
 
