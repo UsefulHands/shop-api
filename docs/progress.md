@@ -3,14 +3,14 @@
 Last updated: 2026-12-27. All stages are listed in `roadmap.md`.
 
 ## Current position
-**Stage 2, Step 2.2** (bean scope and lifecycle)
+**Stage 2, Step 2.3** (auto-configuration and profiles)
 
 ### Stage 0 (finished)
 - [x] JDK (Temurin 25.0.5.1 LTS), `JAVA_HOME` and the VS Code Java extensions are set up.
 - [x] Skeleton generated with Spring Initializr: Maven, Spring Boot 4.2.1, Java 25. Base package: `io.github.usefulhands.shop`.
 - [x] First test passed.
 - [x] `Hello.java` compiled and run by hand; `pom.xml` explained.
-- [x] `.env` ignored, `docs/interview.md` created, first commit pushed to the public GitHub repo.
+- [x] `.env` ignored, `docs/questions.md` created, first commit pushed to the public GitHub repo.
 
 ### Step 1.1 (finished)
 - [x] `Money` written as a `record` with validation, `add`, `subtract`, `multiply`; 5 `Money` tests pass.
@@ -25,7 +25,7 @@ Last updated: 2026-12-27. All stages are listed in `roadmap.md`.
 - [x] The user explained when "not found" is an error and who decides it.
 
 ### Release `v0.1.0` (finished)
-- [x] Stage 1 interview questions answered and written to `interview.md`.
+- [x] Stage 1 interview questions answered and written to `questions.md`.
 - [x] `v0.1.0` tagged and pushed. Its `pom.xml` still says `0.0.1-SNAPSHOT`; the tag is left as it is.
 - [x] `develop` is at `0.2.0-SNAPSHOT`.
 
@@ -33,16 +33,24 @@ Last updated: 2026-12-27. All stages are listed in `roadmap.md`.
 - [x] `ProductService` (`@Service`) and `InMemoryProductRepository` (`@Repository`) are beans; `ProductWiringTest` shows that Spring connects them; 26 tests pass in total.
 - [x] Removed `@Repository` for a moment, read the "required a bean" error and explained it.
 
-### Now: Step 2.2, bean scope and lifecycle
-- [ ] **Resume here:** `sameRepositoryEveryTime` test with `assertSame`; try `@Scope("prototype")` and explain why `ProductWiringTest` fails; print from the constructor, `@PostConstruct` and `@PreDestroy`, then remove the experiments. Task explained; the user is writing the code.
+### Step 2.2 (finished)
+- [x] `sameRepositoryEveryTime` written with `assertSame`; `@Scope("prototype")` tried, and the user explained that there were two repositories.
+- [x] Lifecycle prints seen in order: constructor, `@PostConstruct`, `@PreDestroy`.
+- [x] Experiments removed, 27 tests pass, committed.
+
+### Now: Step 2.3, auto-configuration and profiles
+- [x] Condition report (`--debug`) read; the user explained the `JmxAutoConfiguration` entry.
+- [x] `SampleProductLoader` (`CommandLineRunner`, `@Profile("dev")`) and `SampleProductLoaderTest` (`@ActiveProfiles("dev")`) written; 28 tests pass in total.
+- [ ] **Resume here:** check the product name in `SampleProductLoaderTest`, print the product count in the loader, commit; the user answers whether `ProductWiringTest` sees the sample products and why.
 
 ### Next
-- [ ] Step 2.3: auto-configuration and profiles.
+- [ ] Plan the category feature (Stage 2).
+
 
 ## Decisions made
 - **Pace:** the user already knows basic OOP (class, constructor, `this`, getters). Skip it; give larger tasks and focus on what is specific to Java and Spring.
 - **Way of working:** the user writes the code and does the installations; Claude explains and reviews. Every step has a "done" criterion. The full solution is given only on request.
-- **Notes:** no separate learning log. Claude writes the interview questions and answers in `docs/interview.md`.
+- **Notes:** no separate learning log. Claude writes the interview questions and answers in `docs/questions.md`.
 - **Comparison:** Java is not compared with C#.
 - **Maven skeleton created early:** it was planned for Stage 2, but was moved forward so that JUnit is ready and the project does not have to be migrated later. Stage 1 will still not use Spring.
 - **Dependencies** are added as they are needed, learning what each one does.
@@ -96,3 +104,12 @@ Last updated: 2026-12-27. All stages are listed in `roadmap.md`.
 - **Singleton beans and state:** many threads use the same object at once, so do not keep request-specific data in its fields.
 - **Bean lifecycle:** constructor (with its dependencies), `@PostConstruct`, use, `@PreDestroy` when the container closes; Spring does not call `@PreDestroy` on prototype beans.
 - **State shared between tests:** a repository made with `new` in the test method starts empty; a Spring bean is shared, because Spring reuses the same container for `@SpringBootTest` classes with the same configuration.
+- **`@Autowired`:** marks where Spring should inject a bean; it can be used in any number of Spring-managed classes. It is not needed on a single constructor; test classes need it on their fields.
+- **`assertSame`:** checks that two references point to the same object (`==`); its failure message shows both objects, unlike `assertTrue(a == b)`.
+- **Auto-configuration:** Spring Boot creates common beans by itself when their conditions hold, for example when a library is on the classpath; our own bean usually replaces the default one.
+- **Profile:** a named environment such as `dev`; a bean marked with `@Profile("dev")` is created only when that profile is active.
+- **`CommandLineRunner`:** a bean whose `run` method Spring Boot calls once, after the container is ready.
+- **Condition report (`--debug`):** shows which auto-configurations were applied (positive) or skipped (negative) and why; all conditions of an entry must hold. A negative match is not an error.
+- **`application.properties`:** settings of the running application, for example `spring.jmx.enabled=true`; `pom.xml` is for the build and the libraries.
+- **Profile-specific settings:** `application-dev.properties` is read only when `dev` is active and overrides `application.properties`. If only values differ, use properties; if the existence or behaviour of a bean differs, use `@Profile`.
+- **Varargs (`String... args`):** the caller can pass any number of values; inside the method it is an array.

@@ -15,7 +15,7 @@ There is no public repo named "HotelManagement"; I reviewed `UsefulHands/Recepti
 - You write the code; I do not touch the project files. Small steps: concept → task → hint → you write → review.
 - We do not move on to the next step until you have explained the current one to me in your own words.
 - **Building on what came before:** each step introduces at most 1-3 new concepts and reuses the earlier ones; we go back to old classes and improve them with what we have just learned.
-- Every stage ends with 5-10 interview questions; Claude writes the questions and answers in `docs/interview.md`.
+- Every stage ends with 5-10 interview questions; Claude writes the questions and answers in `docs/questions.md`.
 
 ## Versioning
 - **Git:** a branch and PR per feature, Conventional Commits, `CHANGELOG.md`.
