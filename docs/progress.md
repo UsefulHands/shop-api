@@ -52,9 +52,11 @@ Last updated: 2026-12-28. All stages are listed in `roadmap.md`.
 - [x] `InMemoryProductRepository` uses `ConcurrentSkipListMap`; `findById(null)` throws `IllegalArgumentException`, with a test; 43 tests pass in total.
 
 ### Now: Step 2.5, connect products to categories
-- [ ] **Resume here:** rename the test `returnEmptyOptionalForNullId` to `throwsExceptionForNullId`; commit the thread-safe repository.
-- [ ] `Product` gets a required `categoryId`; existing `new Product(...)` calls updated.
-- [ ] `ProductRepository.nextId()` and `ProductService.create(name, price, categoryId)`, with tests; `ProductService` uses `CategoryService`, not `CategoryRepository`.
+- [x] Thread-safe repository committed.
+- [x] Test renamed to `throwsExceptionForNullId`.
+- [x] `Product` has a required `categoryId` (not `final`: the user decided that a product can move to another category; the method comes when it is needed); 45 tests pass in total.
+- [ ] Review fix: same `categoryId` for both products in `differentIdSameProductNotEquals`; commit.
+- [ ] **Resume here:** `ProductRepository.nextId()` and `ProductService.create(name, price, categoryId)`, with tests; `ProductService` uses `CategoryService`, not `CategoryRepository`.
 - [ ] `SampleProductLoader` creates its data through the services.
 - [ ] The user explains why `ProductService` uses `CategoryService` and not `CategoryRepository`.
 
@@ -142,3 +144,4 @@ Last updated: 2026-12-28. All stages are listed in `roadmap.md`.
 - **`@BeforeEach`:** a method JUnit runs before every test method; use it for setup that all tests share. JUnit also creates a new object of the test class for each test, so fields are not shared between tests.
 - **Functional interface:** an interface with one abstract method; a lambda is an implementation of it, and the type is decided by where the lambda is used. `Supplier` takes nothing and returns a value, `Consumer` takes a value and returns nothing, `Function` takes one and returns one, `Predicate` takes one and returns a `boolean`. `assertThrows` takes JUnit's `Executable`: no parameter, no result.
 - **`null` keys:** `LinkedHashMap.get(null)` returns `null`, but `ConcurrentSkipListMap` and `ConcurrentHashMap` throw `NullPointerException`; the same `Map` interface can behave differently.
+- **Reference by id:** `Product` stores `Long categoryId`, not a `Category` object. The business rule (a product must have a category) is separate from the code dependency (the `Product` class does not use the `Category` class).

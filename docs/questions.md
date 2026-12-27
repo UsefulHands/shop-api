@@ -171,3 +171,18 @@ It is a varargs parameter: the caller can pass any number of values, and inside 
 
 ### What is the type of a lambda such as `() -> repository.findById(null)`?
 It depends on where it is used: a lambda implements the functional interface that is expected there. In `assertThrows` it is JUnit's `Executable`, which takes nothing and returns nothing. A `Consumer` takes one value, a `Supplier` returns one, a `Function` does both, and a `Predicate` returns a `boolean`.
+
+### How do the common `Map` types differ?
+| Type | Order | Thread-safe | `null` key | `null` value | `get` / `put` |
+|---|---|---|---|---|---|
+| `HashMap` | none | no | yes (one) | yes | O(1) on average |
+| `LinkedHashMap` | insertion | no | yes (one) | yes | O(1) on average |
+| `TreeMap` | sorted by key | no | no (natural ordering) | yes | O(log n) |
+| `ConcurrentHashMap` | none | yes | no | no | O(1) on average |
+| `ConcurrentSkipListMap` | sorted by key | yes | no | no | O(log n) on average |
+| `Map.of(...)` | none | yes (immutable) | no | no | `get` O(1) on average, `put` throws |
+
+Where a `null` key is not accepted, `get(null)` throws `NullPointerException` too.
+
+### Why does `Product` hold a `categoryId` instead of a `Category` object?
+The business rule is that every product must belong to a category, so `categoryId` can't be `null`. That does not require `Product` to know the `Category` class: a `Long` is enough to say which category it is. `Product` stays independent of the `category` package, and renaming a category changes nothing in the products. `Product` can only check that an id was given; `ProductService` checks that the category exists.
