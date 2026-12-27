@@ -8,15 +8,18 @@ public class Product {
     private final Long id;
     private String name;
     private Money price;
+    private Long categoryId;
 
-    public Product(Long id, String name, Money price) {
+    public Product(Long id, String name, Money price, Long categoryId) {
         Objects.requireNonNull(id, "id can't be null");
         checkName(name);
         checkPrice(price);
+        checkCategoryId(categoryId);
 
         this.id = id;
         this.name = name;
         this.price = price;
+        this.categoryId = categoryId;
     }
 
     public void rename(String name) {
@@ -42,6 +45,12 @@ public class Product {
         }
     }
 
+    private void checkCategoryId(Long categoryId) {
+        if(categoryId == null) {
+            throw new IllegalArgumentException("categoryId can't be null");
+        }
+    }
+
     private void checkName(String name) {
         if(name == null ||name.isBlank()) {
             throw new IllegalArgumentException("name can't be blank");
@@ -58,6 +67,10 @@ public class Product {
 
     public Money getPrice() {
         return this.price;
+    }
+
+    public Long getCategoryId() {
+        return this.categoryId;
     }
 
     @Override

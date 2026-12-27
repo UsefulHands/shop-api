@@ -28,7 +28,7 @@ public class ProductWiringTest {
 
     @Test
     public void getProductWithId() {
-        Product a = new Product(1000L, "ProductA", new Money(new BigDecimal("0.55"), TRY));
+        Product a = new Product(1000L, "ProductA", new Money(new BigDecimal("0.55"), TRY), 1L);
         repository.save(a);
 
         assertEquals(a, service.getById(1000L));

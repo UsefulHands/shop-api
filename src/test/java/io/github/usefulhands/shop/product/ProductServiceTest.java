@@ -27,7 +27,7 @@ public class ProductServiceTest {
     @Test
     public void searchForKeywordUpperCase() {
         InMemoryProductRepository repository = new InMemoryProductRepository();
-        Product a = new Product(1000L, "ProductA", new Money(new BigDecimal("0.55"), TRY));
+        Product a = new Product(1000L, "ProductA", new Money(new BigDecimal("0.55"), TRY), 1L);
         repository.save(a);
         ProductService service = new ProductService(repository);
 
@@ -37,7 +37,7 @@ public class ProductServiceTest {
     @Test
     public void returnEmptyListIfNoMatch() {
         InMemoryProductRepository repository = new InMemoryProductRepository();
-        Product a = new Product(1000L, "ProductA", new Money(new BigDecimal("0.55"), TRY));
+        Product a = new Product(1000L, "ProductA", new Money(new BigDecimal("0.55"), TRY), 1L);
         repository.save(a);
         ProductService service = new ProductService(repository);
 
@@ -48,7 +48,7 @@ public class ProductServiceTest {
     @NullAndEmptySource
     public void emptyAndNullBehavesTheSameWhenSearch(String s) {
         InMemoryProductRepository repository = new InMemoryProductRepository();
-        Product a = new Product(1000L, "ProductA", new Money(new BigDecimal("0.55"), TRY));
+        Product a = new Product(1000L, "ProductA", new Money(new BigDecimal("0.55"), TRY), 1L);
         repository.save(a);
         ProductService service = new ProductService(repository);
 

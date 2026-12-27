@@ -20,8 +20,8 @@ public class CartTest {
     @Test
     public void sameProductAdd() {
         Cart c = new Cart(TRY);
-        Product a = new Product(1L, "ProductA", new Money(new BigDecimal("1"), TRY));
-        Product b = new Product(1L, "ProductB", new Money(new BigDecimal("1"), TRY));
+        Product a = new Product(1L, "ProductA", new Money(new BigDecimal("1"), TRY), 1L);
+        Product b = new Product(1L, "ProductB", new Money(new BigDecimal("1"), TRY), 2L);
 
         c.add(a, 2);
         c.add(b, 3);
@@ -33,8 +33,8 @@ public class CartTest {
     @Test
     public void differentProductAdd() {
         Cart c = new Cart(TRY);
-        Product a = new Product(1L, "ProductA", new Money(new BigDecimal("10"), TRY));
-        Product b = new Product(2L, "ProductB", new Money(new BigDecimal("25"), TRY));
+        Product a = new Product(1L, "ProductA", new Money(new BigDecimal("10"), TRY), 1L);
+        Product b = new Product(2L, "ProductB", new Money(new BigDecimal("25"), TRY), 2L);
 
         c.add(a, 2);
         c.add(b, 1);
@@ -52,7 +52,7 @@ public class CartTest {
     @ValueSource(ints = {0, -1})
     public void addInvalidQuantityProductThrowsException(int quantity) {
         Cart c = new Cart(TRY);
-        Product a = new Product(1L, "ProductA", new Money(new BigDecimal("10"), TRY));
+        Product a = new Product(1L, "ProductA", new Money(new BigDecimal("10"), TRY), 1L);
 
         assertThrows(IllegalArgumentException.class, () -> c.add(a, quantity));
     }
@@ -60,14 +60,14 @@ public class CartTest {
     @Test
     public void differentCurrencyProductThrowsException() {
         Cart c = new Cart(TRY);
-        Product a = new Product(1L, "ProductA", new Money(new BigDecimal("10"), USD));
+        Product a = new Product(1L, "ProductA", new Money(new BigDecimal("10"), USD), 1L);
 
         assertThrows(IllegalArgumentException.class, () -> c.add(a, 5));
     }
 
     @Test void quantityReturnsZeroAfterRemove() {
         Cart c = new Cart(TRY);
-        Product a = new Product(1L, "ProductA", new Money(new BigDecimal("10"), TRY));
+        Product a = new Product(1L, "ProductA", new Money(new BigDecimal("10"), TRY), 1L);
         c.add(a, 2);
         c.remove(a);
 

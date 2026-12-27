@@ -17,7 +17,7 @@ public class InMemoryProductRepositoryTest {
     @Test
     public void findSavedProductWithId() {
         InMemoryProductRepository repository = new InMemoryProductRepository();
-        Product a = new Product(1000L, "ProductA", new Money(new BigDecimal("0.55"), TRY));
+        Product a = new Product(1000L, "ProductA", new Money(new BigDecimal("0.55"), TRY), 1L);
         repository.save(a);
 
         assertEquals(repository.findById(a.getId()), Optional.of(a));
@@ -31,7 +31,7 @@ public class InMemoryProductRepositoryTest {
     }
 
     @Test
-    public void returnEmptyOptionalForNullId() {
+    public void throwsExceptionForNullId() {
         InMemoryProductRepository repository = new InMemoryProductRepository();
 
         assertThrows(IllegalArgumentException.class, () -> repository.findById(null));

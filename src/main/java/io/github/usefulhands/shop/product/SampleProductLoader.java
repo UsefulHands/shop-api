@@ -21,9 +21,9 @@ public class SampleProductLoader implements CommandLineRunner {
 
     @Override
     public void run(String... args) {
-        Product a = new Product(1000L, "ProductA", new Money(new BigDecimal("0.55"), TRY));
-        Product b = new Product(1001L, "ProductB", new Money(new BigDecimal("0.65"), TRY));
-        Product c = new Product(1002L, "ProductC", new Money(new BigDecimal("0.75"), TRY));
+        Product a = new Product(1000L, "ProductA", new Money(new BigDecimal("0.55"), TRY), 1L);
+        Product b = new Product(1001L, "ProductB", new Money(new BigDecimal("0.65"), TRY), 2L);
+        Product c = new Product(1002L, "ProductC", new Money(new BigDecimal("0.75"), TRY), 3L);
         repository.save(a);
         repository.save(b);
         repository.save(c);
