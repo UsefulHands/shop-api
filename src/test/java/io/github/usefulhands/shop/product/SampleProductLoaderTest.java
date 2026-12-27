@@ -9,18 +9,33 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
 
+import io.github.usefulhands.shop.category.Category;
+import io.github.usefulhands.shop.category.CategoryService;
+
 @SpringBootTest
 @ActiveProfiles("dev")
 public class SampleProductLoaderTest {
-    
+
     @Autowired
-    private ProductService service;
+    private ProductService productService;
+
+    @Autowired
+    private CategoryService categoryService;
 
     @Test
     public void searchGivesOneResultAndCorrectName() {
-        List<Product> result = service.search("ProductA");
+        List<Product> result = productService.search("ProductA");
 
         assertEquals(1, result.size());
         assertEquals("ProductA", result.get(0).getName());
+    }
+
+    @Test
+    public void sampleProductBelongsToExistingCategory() {
+        Product product = productService.search("ProductA").get(0);
+
+        Category category = categoryService.getById(product.getCategoryId());
+
+        assertEquals("CategoryA", category.getName());
     }
 }

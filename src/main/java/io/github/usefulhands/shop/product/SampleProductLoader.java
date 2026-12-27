@@ -7,28 +7,33 @@ import org.springframework.boot.CommandLineRunner;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Component;
 
+import io.github.usefulhands.shop.category.Category;
+import io.github.usefulhands.shop.category.CategoryService;
 import io.github.usefulhands.shop.common.Money;
 
 @Component
 @Profile("dev")
 public class SampleProductLoader implements CommandLineRunner {
     private static final Currency TRY = Currency.getInstance("TRY");
-    private final ProductRepository repository;
+    private final CategoryService categoryService;
+    private final ProductService productService;
 
-    public SampleProductLoader(ProductRepository repository) {
-        this.repository = repository;
+    public SampleProductLoader(CategoryService categoryService, ProductService productService) {
+        this.categoryService = categoryService;
+        this.productService = productService;
     }
 
     @Override
     public void run(String... args) {
-        Product a = new Product(1000L, "ProductA", new Money(new BigDecimal("0.55"), TRY), 1L);
-        Product b = new Product(1001L, "ProductB", new Money(new BigDecimal("0.65"), TRY), 2L);
-        Product c = new Product(1002L, "ProductC", new Money(new BigDecimal("0.75"), TRY), 3L);
-        repository.save(a);
-        repository.save(b);
-        repository.save(c);
-        for(Product p : repository.findAll()) {
-            System.out.println(p.getName());
-        }
+        Category categoryA = categoryService.create("CategoryA");
+        Category categoryB = categoryService.create("CategoryB");
+
+        productService.create("ProductA", price("0.55"), categoryA.getId());
+        productService.create("ProductB", price("0.65"), categoryA.getId());
+        productService.create("ProductC", price("0.75"), categoryB.getId());
+    }
+
+    private Money price(String amount) {
+        return new Money(new BigDecimal(amount), TRY);
     }
 }
