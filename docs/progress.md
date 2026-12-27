@@ -1,9 +1,9 @@
 # Progress
 
-Last updated: 2026-12-27. All stages are listed in `roadmap.md`.
+Last updated: 2026-12-28. All stages are listed in `roadmap.md`.
 
 ## Current position
-**Stage 2, Step 2.4** (category feature)
+**Stage 2, Step 2.5** (connect products to categories)
 
 ### Stage 0 (finished)
 - [x] JDK (Temurin 25.0.5.1 LTS), `JAVA_HOME` and the VS Code Java extensions are set up.
@@ -43,15 +43,22 @@ Last updated: 2026-12-27. All stages are listed in `roadmap.md`.
 - [x] `SampleProductLoader` (`CommandLineRunner`, `@Profile("dev")`) and `SampleProductLoaderTest` (`@ActiveProfiles("dev")`) written; 28 tests pass in total.
 - [x] The test checks the result size and the product name; the user explained why `ProductWiringTest` does not see the sample products (different profile, so a separate container with its own repository).
 
-### Now: Step 2.4, category feature
+### Step 2.4 (finished)
 - [x] `category` package written by the user (`Category`, `CategoryRepository`, `InMemoryCategoryRepository`, `CategoryNotFoundException`, `CategoryService` with `create` and `getById`) and reviewed; the 28 existing tests still pass.
 - [x] Review fixes done (`private final` fields, `@Override`).
 - [x] `CategoryTest` and `CategoryServiceTest` written by the user and reviewed; 42 tests pass in total.
 - [x] The user explained why the unique name rule is in `CategoryService` and not in `Category`: it concerns many categories, not one.
-- [ ] **Resume here:** commit the category feature; then, in a separate commit, make `InMemoryProductRepository` thread-safe (`ConcurrentSkipListMap`).
+- [x] Category feature committed.
+- [x] `InMemoryProductRepository` uses `ConcurrentSkipListMap`; `findById(null)` throws `IllegalArgumentException`, with a test; 43 tests pass in total.
+
+### Now: Step 2.5, connect products to categories
+- [ ] **Resume here:** rename the test `returnEmptyOptionalForNullId` to `throwsExceptionForNullId`; commit the thread-safe repository.
+- [ ] `Product` gets a required `categoryId`; existing `new Product(...)` calls updated.
+- [ ] `ProductRepository.nextId()` and `ProductService.create(name, price, categoryId)`, with tests; `ProductService` uses `CategoryService`, not `CategoryRepository`.
+- [ ] `SampleProductLoader` creates its data through the services.
+- [ ] The user explains why `ProductService` uses `CategoryService` and not `CategoryRepository`.
 
 ### Next
-- [ ] Step 2.5: connect products to categories; `product` uses `CategoryService`, not `CategoryRepository`.
 - [ ] Stage 2 interview questions and release `v0.2.0`.
 
 
@@ -133,3 +140,5 @@ Last updated: 2026-12-27. All stages are listed in `roadmap.md`.
 - **Where to validate:** the DTO check (Stage 3: `@NotBlank` with `@Valid`) gives the API user a clear 400 answer; the check in the constructor of `Category` protects the object whoever creates it. The layers in between do not repeat the check.
 - **Where to filter:** finding data belongs to the repository, so that a database can return only the matching rows; the service decides the rules (for example, a blank keyword gives an empty list). `ProductService.search` still filters in the service; move it to the repository in Stage 3 at the latest.
 - **`@BeforeEach`:** a method JUnit runs before every test method; use it for setup that all tests share. JUnit also creates a new object of the test class for each test, so fields are not shared between tests.
+- **Functional interface:** an interface with one abstract method; a lambda is an implementation of it, and the type is decided by where the lambda is used. `Supplier` takes nothing and returns a value, `Consumer` takes a value and returns nothing, `Function` takes one and returns one, `Predicate` takes one and returns a `boolean`. `assertThrows` takes JUnit's `Executable`: no parameter, no result.
+- **`null` keys:** `LinkedHashMap.get(null)` returns `null`, but `ConcurrentSkipListMap` and `ConcurrentHashMap` throw `NullPointerException`; the same `Map` interface can behave differently.

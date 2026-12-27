@@ -168,3 +168,6 @@ The first line shows the exception type and message. The `at ...` lines show the
 
 ### What does `String... args` mean?
 It is a varargs parameter: the caller can pass any number of values, and inside the method they are an array.
+
+### What is the type of a lambda such as `() -> repository.findById(null)`?
+It depends on where it is used: a lambda implements the functional interface that is expected there. In `assertThrows` it is JUnit's `Executable`, which takes nothing and returns nothing. A `Consumer` takes one value, a `Supplier` returns one, a `Function` does both, and a `Predicate` returns a `boolean`.
