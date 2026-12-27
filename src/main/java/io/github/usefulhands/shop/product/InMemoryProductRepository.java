@@ -1,9 +1,9 @@
 package io.github.usefulhands.shop.product;
 
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Optional;
+import java.util.concurrent.ConcurrentSkipListMap;
 
 import org.springframework.stereotype.Repository;
 
@@ -12,7 +12,7 @@ public class InMemoryProductRepository implements ProductRepository {
     private final Map<Long, Product> products;
     
     public InMemoryProductRepository() {
-        products = new LinkedHashMap<>();
+        products = new ConcurrentSkipListMap<>();
     }
 
     @Override
@@ -25,6 +25,9 @@ public class InMemoryProductRepository implements ProductRepository {
 
     @Override
     public Optional<Product> findById(Long id) {
+        if(id == null) {
+            throw new IllegalArgumentException("id can't be null");
+        }
         return Optional.ofNullable(products.get(id));
     }
 

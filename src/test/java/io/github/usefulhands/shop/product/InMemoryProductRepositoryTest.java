@@ -1,6 +1,7 @@
 package io.github.usefulhands.shop.product;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.math.BigDecimal;
 import java.util.Currency;
@@ -27,5 +28,12 @@ public class InMemoryProductRepositoryTest {
         InMemoryProductRepository repository = new InMemoryProductRepository();
 
         assertEquals(Optional.empty(), repository.findById(1L));
+    }
+
+    @Test
+    public void returnEmptyOptionalForNullId() {
+        InMemoryProductRepository repository = new InMemoryProductRepository();
+
+        assertThrows(IllegalArgumentException.class, () -> repository.findById(null));
     }
 }
