@@ -11,6 +11,10 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.NullAndEmptySource;
 
+import io.github.usefulhands.shop.category.Category;
+import io.github.usefulhands.shop.category.CategoryNotFoundException;
+import io.github.usefulhands.shop.category.CategoryService;
+import io.github.usefulhands.shop.category.InMemoryCategoryRepository;
 import io.github.usefulhands.shop.common.Money;
 
 public class ProductServiceTest {
@@ -19,7 +23,8 @@ public class ProductServiceTest {
     @Test
     public void throwExceptionForNoRecord() {
         InMemoryProductRepository repository = new InMemoryProductRepository();
-        ProductService service = new ProductService(repository);
+        CategoryService categoryService = new CategoryService(new InMemoryCategoryRepository());
+        ProductService service = new ProductService(repository, categoryService);
 
         assertThrows(ProductNotFoundException.class, () -> service.getById(1L));
     }
@@ -29,7 +34,8 @@ public class ProductServiceTest {
         InMemoryProductRepository repository = new InMemoryProductRepository();
         Product a = new Product(1000L, "ProductA", new Money(new BigDecimal("0.55"), TRY), 1L);
         repository.save(a);
-        ProductService service = new ProductService(repository);
+        CategoryService categoryService = new CategoryService(new InMemoryCategoryRepository());
+        ProductService service = new ProductService(repository, categoryService);
 
         assertEquals(List.of(a), service.search("Producta"));
     }
@@ -39,7 +45,8 @@ public class ProductServiceTest {
         InMemoryProductRepository repository = new InMemoryProductRepository();
         Product a = new Product(1000L, "ProductA", new Money(new BigDecimal("0.55"), TRY), 1L);
         repository.save(a);
-        ProductService service = new ProductService(repository);
+        CategoryService categoryService = new CategoryService(new InMemoryCategoryRepository());
+        ProductService service = new ProductService(repository, categoryService);
 
         assertEquals(List.of(), service.search("ProductB"));
     }
@@ -50,8 +57,34 @@ public class ProductServiceTest {
         InMemoryProductRepository repository = new InMemoryProductRepository();
         Product a = new Product(1000L, "ProductA", new Money(new BigDecimal("0.55"), TRY), 1L);
         repository.save(a);
-        ProductService service = new ProductService(repository);
+        CategoryService categoryService = new CategoryService(new InMemoryCategoryRepository());
+        ProductService service = new ProductService(repository, categoryService);
 
         assertEquals(List.of(), service.search(s));
+    }
+
+    @Test 
+    public void productWithExistingCategoryGettingByIdAndCAtegoryIdIsCorrect() {
+        InMemoryProductRepository productRepository = new InMemoryProductRepository();
+        InMemoryCategoryRepository categoryRepository = new InMemoryCategoryRepository();
+        CategoryService categoryService = new CategoryService(categoryRepository);
+        ProductService productservice = new ProductService(productRepository, categoryService);
+
+        Category category = categoryService.create("Category1");
+        Product product = productservice.create("ProductA", new Money(new BigDecimal("0.55"), TRY), category.getId());
+        
+        assertEquals(product, productservice.getById(product.getId()));
+        assertEquals(category.getId(), product.getCategoryId());
+    }
+
+    @Test 
+    public void productWithNoCategoryGettingByIdAndCAtegoryIdIsCorrect() {
+        InMemoryProductRepository productRepository = new InMemoryProductRepository();
+        InMemoryCategoryRepository categoryRepository = new InMemoryCategoryRepository();
+        CategoryService categoryService = new CategoryService(categoryRepository);
+        ProductService productservice = new ProductService(productRepository, categoryService);
+
+        assertThrows(CategoryNotFoundException.class, () -> productservice.create("ProductA", new Money(new BigDecimal("0.55"), TRY), 1000L));
+        assertEquals(List.of(), productRepository.findAll());
     }
 }

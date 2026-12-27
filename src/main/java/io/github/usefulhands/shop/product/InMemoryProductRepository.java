@@ -4,15 +4,23 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentSkipListMap;
+import java.util.concurrent.atomic.AtomicLong;
 
 import org.springframework.stereotype.Repository;
 
 @Repository
 public class InMemoryProductRepository implements ProductRepository {
     private final Map<Long, Product> products;
+    private final AtomicLong lastId;
     
     public InMemoryProductRepository() {
         products = new ConcurrentSkipListMap<>();
+        lastId = new AtomicLong();
+    }
+
+    @Override
+    public Long nextId() {
+        return lastId.incrementAndGet();
     }
 
     @Override

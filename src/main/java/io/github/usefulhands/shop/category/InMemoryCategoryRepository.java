@@ -29,6 +29,9 @@ public class InMemoryCategoryRepository implements CategoryRepository{
 
     @Override
     public Optional<Category> findById(Long id) {
+        if(id == null) {
+            throw new IllegalArgumentException("id can't be null");
+        }
         return Optional.ofNullable(categories.get(id));
     }
 
