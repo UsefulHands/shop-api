@@ -5,7 +5,7 @@
 ## Reference: `Reception`
 There is no public repo named "HotelManagement"; I reviewed `UsefulHands/Reception` as the hotel project.
 - **What we keep as is:** the `common` + `features` split, DTOs, Flyway, JWT, audit fields, `/api/v1`, Docker.
-- **Tests:** there is only one test there; here every feature is finished with its tests.
+- **Tests:** there is only one test there; here we write tests when they teach something new, not for every feature.
 - **Service size:** `ReservationService` has 825 lines and 13 dependencies; here we will keep services small and decouple them with events.
 - **Boundaries:** services there access other features' repositories; here that is forbidden and will be enforced by a test (ArchUnit).
 - **Entities:** no `@Data`. We will write them without Lombok first, and add it once you have learned what it generates.

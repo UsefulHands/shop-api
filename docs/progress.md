@@ -3,7 +3,7 @@
 Last updated: 2026-12-28. All stages are listed in `roadmap.md`.
 
 ## Current position
-**Stage 2, Step 2.5** (connect products to categories)
+**Stage 2, release `v0.2.0`**
 
 ### Stage 0 (finished)
 - [x] JDK (Temurin 25.0.5.1 LTS), `JAVA_HOME` and the VS Code Java extensions are set up.
@@ -51,7 +51,7 @@ Last updated: 2026-12-28. All stages are listed in `roadmap.md`.
 - [x] Category feature committed.
 - [x] `InMemoryProductRepository` uses `ConcurrentSkipListMap`; `findById(null)` throws `IllegalArgumentException`, with a test; 43 tests pass in total.
 
-### Now: Step 2.5, connect products to categories
+### Step 2.5 (finished)
 - [x] Thread-safe repository committed.
 - [x] Test renamed to `throwsExceptionForNullId`.
 - [x] `Product` has a required `categoryId` (not `final`: the user decided that a product can move to another category; the method comes when it is needed); 45 tests pass in total.
@@ -59,19 +59,22 @@ Last updated: 2026-12-28. All stages are listed in `roadmap.md`.
 - [x] `ProductRepository.nextId()` and `ProductService.create(name, price, categoryId)` written with tests; `ProductService` uses `CategoryService`, not `CategoryRepository`; 48 tests pass in total.
 - [x] `ProductService.create` committed.
 - [x] `SampleProductLoader` creates its data through the services; a new test checks that `ProductA` belongs to an existing category; 49 tests pass in total.
-- [ ] **Resume here:** commit the loader change.
-- [ ] The user explains why `ProductService` uses `CategoryService` and not `CategoryRepository`.
+- [x] Loader change committed.
+- [x] The user explained why `ProductService` uses `CategoryService` and not `CategoryRepository`: the rules are in the service, so using the repository would mean writing the same rule again.
+- [x] Review quiz on Stages 1 and 2 (8 questions). To revisit in the Stage 2 interview questions: `compareTo` ignores the scale, one singleton bean is shared by many threads, "check, then save" is not atomic.
+
+### Step 2.6 (finished)
+- [x] Lifecycle order predicted correctly; jar packaged and started with the `dev` profile.
+- [x] `dependency:tree` read; the user explained why `spring-context` is in the packaged jar and `junit` is not (its scope is `test`).
 
 ### Small fixes to pick up along the way
 - [x] `InMemoryCategoryRepository.findById(null)` throws `IllegalArgumentException`.
-- [ ] A `ProductService.create` test for a `null` category id.
 - [x] The missing category test also checks that nothing was saved.
 - [x] `lastId` in `InMemoryProductRepository` is `final`; null check for `categoryService` in `ProductService`.
-- [ ] Clearer test names and `@BeforeEach` in `ProductServiceTest`.
 
 ### Next
-- [ ] Step 2.6, Maven in detail (the last open topic of Stage 2): lifecycle phases, `dependency:tree`, running the packaged jar.
-- [ ] Stage 2 interview questions and release `v0.2.0`.
+- [x] Stage 2 interview questions answered (7 questions) and reviewed; `questions.md` updated.
+- [ ] **Resume here:** release `v0.2.0`, then start Stage 3 on `0.3.0-SNAPSHOT`.
 
 
 
@@ -80,6 +83,7 @@ Last updated: 2026-12-28. All stages are listed in `roadmap.md`.
 - **Review fixes:** small fixes do not hold up a step; they go on a list and are done when a later step touches the same code. Only real bugs that block the step are fixed at once.
 - **Way of working:** the user writes the code and does the installations; Claude explains and reviews. Every step has a "done" criterion. The full solution is given only on request.
 - **Repetitive code:** when a piece of code teaches the user nothing new, they may ask for it; Claude then gives the full code in the chat without pushing back. Tasks should focus on what is new.
+- **Tests:** the user knows the basics of testing, so tests are no longer part of every task. We write one only when it teaches something new (for example `MockMvc`, Mockito, Testcontainers, concurrency); the open test tasks from Stage 2 were dropped.
 - **Notes:** no separate learning log. Claude writes the interview questions and answers in `docs/questions.md`, and adds the questions the user asks during a step right away, without waiting for the end of the stage.
 - **Comparison:** Java is not compared with C#.
 - **Maven skeleton created early:** it was planned for Stage 2, but was moved forward so that JUnit is ready and the project does not have to be migrated later. Stage 1 will still not use Spring.
@@ -132,11 +136,15 @@ Last updated: 2026-12-28. All stages are listed in `roadmap.md`.
 - **Component scan:** Spring looks for classes marked with `@Component`, `@Service` or `@Repository` in the package of `ShopApiApplication` and below, and makes beans from them.
 - **Bean scope:** `singleton` (the default) means one object per container, shared by everyone; `prototype` means a new object each time the bean is requested.
 - **Singleton beans and state:** many threads use the same object at once, so do not keep request-specific data in its fields.
+- **When beans are created:** singleton beans are created at startup by default, dependencies first; `@Lazy` delays a bean until it is first needed.
+- **Stack and heap:** each thread has its own stack, which holds parameters and local variables; objects and their fields are on the heap, which all threads share. A local variable can still point to a shared object, so that object must be immutable or thread-safe.
 - **Bean lifecycle:** constructor (with its dependencies), `@PostConstruct`, use, `@PreDestroy` when the container closes; Spring does not call `@PreDestroy` on prototype beans.
 - **State shared between tests:** a repository made with `new` in the test method starts empty; a Spring bean is shared, because Spring reuses the same container for `@SpringBootTest` classes with the same configuration.
 - **`@Autowired`:** marks where Spring should inject a bean; it can be used in any number of Spring-managed classes. It is not needed on a single constructor; test classes need it on their fields.
 - **`assertSame`:** checks that two references point to the same object (`==`); its failure message shows both objects, unlike `assertTrue(a == b)`.
 - **Auto-configuration:** Spring Boot creates common beans by itself when their conditions hold, for example when a library is on the classpath; our own bean usually replaces the default one.
+- **`@ConditionalOnMissingBean`:** the condition that makes auto-configuration step back when we have defined our own bean of that type.
+- **Two beans of the same type:** defining them is allowed; startup fails when a constructor asks for one and Spring cannot choose. `@Primary` marks the default one, `@Qualifier("name")` picks one by name.
 - **Profile:** a named environment such as `dev`; a bean marked with `@Profile("dev")` is created only when that profile is active.
 - **`CommandLineRunner`:** a bean whose `run` method Spring Boot calls once, after the container is ready.
 - **Condition report (`--debug`):** shows which auto-configurations were applied (positive) or skipped (negative) and why; all conditions of an entry must hold. A negative match is not an error.
@@ -147,13 +155,29 @@ Last updated: 2026-12-28. All stages are listed in `roadmap.md`.
 - **What should not be a bean:** objects that hold data, such as `Product` and `Category`; there are many of them, each with its own values, and our code creates them with `new`. Beans are the objects that do the work, such as services and repositories.
 - **`ConcurrentHashMap`:** a `Map` that many threads can safely use at once; `HashMap` and `LinkedHashMap` are not safe for that. It does not keep insertion order and does not accept `null` keys or values.
 - **Atomic calls, not atomic sequences:** each single call on a `ConcurrentHashMap` is atomic, but "check, then save" is two calls, so another thread can get in between. For the unique category name, a database unique constraint will close this gap in Stage 3.
+- **`synchronized`:** only one thread at a time can run a method or block that uses the same lock. It works inside one JVM, so it cannot protect data shared by several copies of the application.
+- **Lost update:** two threads read the same value, both add to it and write, so one change is lost. `map.put(k, map.get(k) + 1)` has this problem even on a `ConcurrentHashMap`; `map.merge(k, 1, Integer::sum)` does it in one atomic call.
 - **Ordered and thread-safe maps:** the JDK has no concurrent `LinkedHashMap`. `Collections.synchronizedMap(new LinkedHashMap<>())` keeps insertion order with one lock for all calls (lock it yourself while iterating); `ConcurrentSkipListMap` keeps the entries sorted by key.
 - **What service methods return:** create and update return the resulting object, get returns the object or throws, list returns a `List` (empty if there is nothing), delete returns `void`. HTTP methods and status codes belong to the controller (Stage 3), not to the service.
 - **Stack trace:** the first line shows the exception type and message, the `at ...` lines show the calls, with the line that threw it on top. Find the first line from our own package; if there is a `Caused by`, the last one is usually the real cause.
 - **Layers:** the controller speaks HTTP, the service applies the business rules and throws when one is broken, the repository only stores and finds data and returns `Optional` when there may be no result. Each layer calls only the one below it.
+- **Writing a service method:** signature first (parameters = what the caller knows, return type = what the caller needs), then: find or throw, check the rules, create or change the object, save, return.
+- **Where a piece of code belongs:** HTTP or JSON: controller; a rule one object can check with its own data: that object; a rule that needs other data: service; storing and finding: repository.
 - **Where to validate:** the DTO check (Stage 3: `@NotBlank` with `@Valid`) gives the API user a clear 400 answer; the check in the constructor of `Category` protects the object whoever creates it. The layers in between do not repeat the check.
 - **Where to filter:** finding data belongs to the repository, so that a database can return only the matching rows; the service decides the rules (for example, a blank keyword gives an empty list). `ProductService.search` still filters in the service; move it to the repository in Stage 3 at the latest.
 - **`@BeforeEach`:** a method JUnit runs before every test method; use it for setup that all tests share. JUnit also creates a new object of the test class for each test, so fields are not shared between tests.
 - **Functional interface:** an interface with one abstract method; a lambda is an implementation of it, and the type is decided by where the lambda is used. `Supplier` takes nothing and returns a value, `Consumer` takes a value and returns nothing, `Function` takes one and returns one, `Predicate` takes one and returns a `boolean`. `assertThrows` takes JUnit's `Executable`: no parameter, no result.
 - **`null` keys:** `LinkedHashMap.get(null)` returns `null`, but `ConcurrentSkipListMap` and `ConcurrentHashMap` throw `NullPointerException`; the same `Map` interface can behave differently.
 - **Reference by id:** `Product` stores `Long categoryId`, not a `Category` object. The business rule (a product must have a category) is separate from the code dependency (the `Product` class does not use the `Category` class).
+- **Maven lifecycle:** ordered phases (`validate`, `compile`, `test`, `package`, `verify`, `install`, `deploy`); running one also runs the ones before it. `clean` belongs to a separate lifecycle and deletes `target`. The work in a phase is done by plugins, for example `surefire` runs the tests.
+- **`validate` phase:** checks that the project definition is correct and complete; it does not check our Java code or our business rules.
+- **Build time / run time:** Maven builds the jar by following `pom.xml`; when the jar runs, `SpringApplication.run` creates the container and the beans.
+- **Annotation:** a mark on code that does nothing by itself; some tool reads it: the compiler (`@Override`), JUnit (`@Test`) or Spring at startup (`@Service`). Spring turns a marked class into a bean definition first, then creates the object from it by reflection.
+- **Executable jar:** `spring-boot-maven-plugin` repackages the jar with all libraries inside, so `java -jar` is enough to run it; the plain jar is kept as `.jar.original`.
+- **Inside the executable jar:** our classes (`BOOT-INF/classes`), the libraries (`BOOT-INF/lib`), a small launcher and `MANIFEST.MF`, which tells the JVM where to start. Beans are not in the jar; they are created in memory at every start.
+- **Maven phase / goal:** a phase (`package`) runs all phases before it; a goal (`dependency:tree`) is one task of one plugin. Maven also works without Spring.
+- **Library / framework:** our code calls a library; a framework calls our code (inversion of control). Spring is a framework: it is not a separate program, it runs in the same JVM process as our code and starts only when `SpringApplication.run` is called.
+- **When the application exits:** the JVM stops when no non-daemon thread is left. Without a web server our application ends right after `run`; that is not an error.
+- **Transitive dependency:** a library we did not declare, brought by one that we did; Maven reads the `pom.xml` of each library too. `dependency:tree` shows who brought what.
+- **Spring / Spring Framework / Spring Boot:** Spring Framework is the core (container, DI, MVC, transactions); Spring Boot is built on it and adds auto-configuration, starters, an embedded server and the executable jar; "Spring" can mean the framework or the whole family (Data, Security, ...). The package name shows the source: `org.springframework.boot...` is Boot.
+- **Annotation retention:** how long an annotation is kept. `SOURCE`: only in the `.java` file, the compiler drops it (`@Override`); `CLASS` (the default): written to the `.class` file but not visible to reflection; `RUNTIME`: written to the `.class` file and readable by reflection while the program runs (`@Service`, `@Test`). The bytecode holds only the mark, not extra code.

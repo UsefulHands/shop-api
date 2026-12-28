@@ -64,6 +64,9 @@ A `HashMap` uses `hashCode` to find the bucket and `equals` to find the key insi
 ### Why do we use `BigDecimal` for money, and why create it from a string?
 `double` stores numbers in binary and cannot represent most decimal fractions exactly, so `0.1 + 0.2 == 0.3` is `false`. `BigDecimal` stores decimal values exactly. `new BigDecimal(0.1)` copies the error already present in the `double`; `new BigDecimal("0.1")` is exactly 0.1.
 
+### What do `equals` and `compareTo` return for `10.0` and `10.00` as `BigDecimal`?
+`equals` returns `false`, because it also compares the scale (1 and 2 decimal places). `compareTo` returns `0`, which means "numerically equal"; it returns an `int`, not a `boolean`. The `equals` of a `record` calls the `equals` of its fields, so `Money` would have the same problem. Its compact constructor prevents this with `setScale(2, RoundingMode.HALF_UP)`: every amount has the same scale.
+
 ### What happens if we call `price.add(other)` and ignore the result?
 `price` does not change, because `Money` is immutable: `add` returns a new object. To use the result we must assign it: `price = price.add(other)`. An object that is no longer reachable can be removed by the garbage collector at some later time.
 
@@ -99,6 +102,12 @@ When they have the same size and the elements at each position are equal. The or
 
 ## Stage 2: Spring basics
 
+### Is Spring a separate program? What is the difference between a library and a framework?
+Spring is not a separate program. It is Java code inside our jar, and it runs in the same JVM process as our own classes, starting when `main` calls `SpringApplication.run`. Our code calls a library when it needs it; a framework takes over the flow and calls our code. Spring creates our objects and calls our methods, and this is called inversion of control (IoC).
+
+### What is the difference between Spring, Spring Framework and Spring Boot?
+Spring Framework is the core project: the container, dependency injection, Spring MVC and transactions. Spring Boot is built on top of it and does not replace it: it adds auto-configuration, starter dependencies with tested versions, an embedded web server and the executable jar. "Spring" alone can mean Spring Framework or the whole family, which also includes Spring Data and Spring Security. For example, `@Service` and `@Profile` come from Spring Framework, while `@SpringBootApplication` and `CommandLineRunner` come from Spring Boot.
+
 ### What is a bean, and how does Spring find our classes?
 A bean is an object that the Spring container creates and manages. At startup, component scan looks in the package of the `@SpringBootApplication` class and below it for classes marked with `@Component` or an annotation based on it, such as `@Service` and `@Repository`. Being in the project is not enough: a class without such an annotation does not become a bean this way.
 
@@ -115,6 +124,12 @@ A class needs a dependency, but the container has no bean of that type. Common r
 ### Why should a singleton bean not keep request-specific data in its fields?
 Many threads use the same object at once. If one request writes its data into a field, another request can read or overwrite it. Such data belongs in method parameters and local variables.
 
+### When does Spring create a singleton bean?
+By default at startup, while the container is being prepared, not when the bean is first used. Dependencies come first: `ProductService` needs a `CategoryService` in its constructor, so Spring creates `CategoryService` before it. With `@Lazy`, a bean is created when it is first needed. Prototype beans are created each time they are requested.
+
+### Why are local variables safe when many threads use the same bean?
+Each thread has its own stack, and parameters and local variables are stored there, so another thread cannot change them. The fields of an object are on the heap, which all threads share. A local variable can still point to a shared object on the heap, so that object must be immutable (such as `String`) or thread-safe.
+
 ### What are the steps in the life of a bean?
 Spring calls the constructor with the dependencies, then the `@PostConstruct` method. The bean is then used, and `@PreDestroy` runs when the container closes. Spring does not call `@PreDestroy` on prototype beans.
 
@@ -124,8 +139,17 @@ It marks where Spring should inject a bean. A class with a single constructor do
 ### Why are `Product` and `Category` not beans?
 They hold data: there are many of them, each with its own values, and our code creates them with `new`. Beans are the objects that do the work, such as services and repositories.
 
+### What does an annotation such as `@Service` do, and when is it read?
+By itself it does nothing; it is a mark stored in the `.class` file. When the application starts, component scan finds the marked classes and Spring records a bean definition for each one: which class, which scope. Then it calls the constructor by reflection, passes the dependencies and keeps the object in the `ApplicationContext`. Other annotations have other readers: the compiler reads `@Override`, JUnit reads `@Test`.
+
+### Are annotations in the bytecode?
+It depends on their retention. `SOURCE` annotations such as `@Override` are dropped by the compiler. `CLASS` (the default) keeps them in the `.class` file, but reflection cannot see them. `RUNTIME` annotations such as `@Service` and `@Test` are in the `.class` file and can be read by reflection while the program runs. The compiler writes only the mark, not extra code; the behaviour comes from the tool that reads it. `javap -v` shows them under `RuntimeVisibleAnnotations`.
+
 ### What is auto-configuration?
 Spring Boot creates common beans by itself when their conditions hold, for example when a library is on the classpath. If we define our own bean, it usually replaces the default one. Running with `--debug` prints the condition report, which shows what was applied or skipped and why. A negative match there is not an error.
+
+### What happens if there are two beans of the same type?
+If one is ours and the other would come from auto-configuration, there is usually no conflict: the auto-configured one has `@ConditionalOnMissingBean`, so it is not created. If both are ours, both are created, and startup fails when a constructor asks for a single one and Spring cannot choose ("required a single bean, but 2 were found"). `@Primary` marks the default one, and `@Qualifier("name")` picks one by name.
 
 ### When do we use `@Profile`, and when `application-dev.properties`?
 If only values differ between environments, use a profile-specific properties file: it is read when `dev` is active and overrides `application.properties`. If the existence or behaviour of a bean differs, use `@Profile`. Our `SampleProductLoader` exists only in `dev`, so it uses `@Profile("dev")`.
@@ -149,7 +173,10 @@ Both check that the two references point to the same object. When `assertSame` f
 Many threads can safely use a `ConcurrentHashMap` at once; a `HashMap` is not safe for that. `ConcurrentHashMap` does not accept `null` keys or values. Neither of them keeps the insertion order.
 
 ### With a `ConcurrentHashMap`, is "check, then save" safe?
-No. Each single call is atomic, but these are two calls, and another thread can get in between. Two requests could both see that a category name is free and both save it. A unique constraint in the database closes this gap.
+No. Each single call is atomic, but these are two calls, and another thread can get in between. Two requests could both see that a category name is free and both save it. A unique constraint in the database closes this gap. `synchronized` on the method would also work, but only while a single copy of the application is running: each JVM has its own lock.
+
+### What is a lost update?
+Two threads read the same value, for example 5, both add 1 and both write 6: one increase is lost. `map.put(k, map.get(k) + 1)` can do this even on a `ConcurrentHashMap`, because it is two calls. `map.merge(k, 1, Integer::sum)` reads and writes in one atomic call.
 
 ### Which map is both ordered and thread-safe?
 `ConcurrentSkipListMap` keeps its entries sorted by key. For insertion order, there is `Collections.synchronizedMap(new LinkedHashMap<>())`: it uses one lock for all calls, and we must lock it ourselves while iterating. The JDK has no concurrent `LinkedHashMap`.
@@ -159,6 +186,21 @@ The controller speaks HTTP. The service applies the business rules and throws wh
 
 ### What should service methods return?
 Create and update return the resulting object. Get returns the object or throws. List returns a `List`, empty if there is nothing. Delete returns `void`. HTTP status codes are the controller's job, not the service's.
+
+### What does each layer take and return for the CRUD operations?
+| Operation | Controller (HTTP) | Service | Repository |
+|---|---|---|---|
+| Create | `POST /products`, 201 + DTO | `Product create(name, price, categoryId)` | `void save(product)` |
+| Read one | `GET /products/{id}`, 200 + DTO, or 404 | `Product getById(id)`, or throws | `Optional<Product> findById(id)` |
+| Read many | `GET /products`, 200 + list of DTOs | `List<Product> search(keyword)` | `List<Product> findAll()` |
+| Update | `PUT` or `PATCH /products/{id}`, 200 + DTO | `Product rename(id, name)`, or throws | `findById`, then `save` |
+| Delete | `DELETE /products/{id}`, 204, no body | `void delete(id)`, or throws | `void deleteById(id)` |
+
+### How do you write a service method step by step?
+Write the signature first: the parameters are what the caller knows, the return type is what the caller needs. Then fill in the steps that apply: find what is needed (or throw), check the rules that need other data, create or change the object, save it, return it.
+
+### How do you decide where a piece of code belongs?
+If it is about HTTP or JSON, it goes to the controller. If one object can check it with its own data, it goes to that object. If it needs other data or other objects, it goes to the service. If it is about how data is stored or found, it goes to the repository.
 
 ### Where do we validate data, and why in two places?
 The check on the DTO (`@NotBlank` with `@Valid`) gives the API user a clear 400 answer. The check in the constructor of the class, for example `Category`, protects the object whoever creates it. The layers in between do not repeat the check.
@@ -192,3 +234,9 @@ Where a `null` key is not accepted, `get(null)` throws `NullPointerException` to
 
 ### Why does `Product` hold a `categoryId` instead of a `Category` object?
 The business rule is that every product must belong to a category, so `categoryId` can't be `null`. That does not require `Product` to know the `Category` class: a `Long` is enough to say which category it is. `Product` stays independent of the `category` package, and renaming a category changes nothing in the products. `Product` can only check that an id was given; `ProductService` checks that the category exists.
+
+### Why does `ProductService` use `CategoryService` and not `CategoryRepository`?
+The rules are in the service. `CategoryRepository.findById` only returns an empty `Optional` for a missing category, so `ProductService` would have to repeat the "throw if it does not exist" rule that `CategoryService.getById` already has. When a rule changes, it changes in one place.
+
+### Where does Maven get the libraries from, and what is a transitive dependency?
+Maven reads the dependencies in `pom.xml` and looks for each one in the local repository, `~/.m2/repository`. If it is not there, Maven downloads it, by default from Maven Central, and keeps it for the next build and for other projects. Every library has its own `pom.xml` with its own dependencies, and Maven brings those too: they are transitive dependencies. `dependency:tree` shows which library brought which.
