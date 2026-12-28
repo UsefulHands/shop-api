@@ -240,3 +240,29 @@ The rules are in the service. `CategoryRepository.findById` only returns an empt
 
 ### Where does Maven get the libraries from, and what is a transitive dependency?
 Maven reads the dependencies in `pom.xml` and looks for each one in the local repository, `~/.m2/repository`. If it is not there, Maven downloads it, by default from Maven Central, and keeps it for the next build and for other projects. Every library has its own `pom.xml` with its own dependencies, and Maven brings those too: they are transitive dependencies. `dependency:tree` shows which library brought which.
+
+## Stage 3: REST and data
+
+### What is an API?
+Application Programming Interface: the agreed way one piece of software uses another. It says what can be called, with which input, and what comes back, and hides how the work is done. The public methods of a Java library are an API; a web API is one that is called over HTTP.
+
+### What is REST, and how is a REST API different from other APIs?
+REST (Representational State Transfer) is an architectural style for APIs, usually used over HTTP. Every REST API is an API, but not every API is REST. In REST, the address names a resource (`/products/1`), the HTTP method says what to do with it (`GET`, `POST`, `PUT`, `PATCH`, `DELETE`), the status code gives the result, and each request carries everything the server needs (stateless). The data is often JSON, but REST does not require it. Other styles of web API are SOAP, GraphQL and gRPC.
+
+### Are headers and JSON part of REST?
+Not by themselves. Headers, methods and status codes belong to HTTP, and JSON is a data format; an API that is not REST can use all of them. REST is about how we use them: addresses for resources, methods with their real meaning, and requests that carry everything the server needs. REST does not require JSON: the client can ask for a format with the `Accept` header, and `Content-Type` says which format the body has.
+
+### What is the difference between Tomcat and Spring MVC?
+Tomcat is the web server: it listens on the port, reads the HTTP request, runs it on a thread and sends the response. It knows nothing about our controllers. Spring MVC is the framework on top of it: it decides which controller method handles the request, converts the parameters and turns the result into JSON.
+
+### What happens when a request such as `GET /api/v1/products/1` arrives?
+Tomcat accepts it, takes a thread from its pool and passes the request to the `DispatcherServlet` of Spring MVC. The `DispatcherServlet` finds the controller method by the HTTP method and the path, converts `"1"` to a `Long` and calls the method. The controller calls the service, and the service calls the repository. The returned DTO is converted to JSON by Jackson, and Tomcat sends the response.
+
+### What does "embedded Tomcat" mean?
+Tomcat is a library inside our jar and starts with our application, in the same JVM process. We don't install a separate server; `java -jar` is enough.
+
+### Should a controller return the DTO directly or a `ResponseEntity`?
+Both work. Returning the DTO gives 200 with the DTO as the body, which is enough for a simple `GET`. `ResponseEntity<T>` also lets us set the status code and the headers, for example 201 with a `Location` header after a `POST`. Some projects also wrap every body in their own class, such as `ApiResponse<T>` with `success`, `data` and `message`; HTTP status codes already say most of this.
+
+### Is it wrong to throw an exception when a product is not found?
+No. The service cannot return the product it promised, so it throws, and it does not need to know about HTTP. What would be wrong is leaving the exception unhandled, because the client then gets a 500. One central place translates it to the right status code. The alternative is to return an `Optional` and let each controller method build the "not found" response, which repeats the same code.

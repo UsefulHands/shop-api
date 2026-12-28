@@ -3,7 +3,7 @@
 Last updated: 2026-12-28. All stages are listed in `roadmap.md`.
 
 ## Current position
-**Stage 2, release `v0.2.0`**
+**Stage 3, step 3.1: first REST endpoint**
 
 ### Stage 0 (finished)
 - [x] JDK (Temurin 25.0.5.1 LTS), `JAVA_HOME` and the VS Code Java extensions are set up.
@@ -74,7 +74,11 @@ Last updated: 2026-12-28. All stages are listed in `roadmap.md`.
 
 ### Next
 - [x] Stage 2 interview questions answered (7 questions) and reviewed; `questions.md` updated.
-- [ ] **Resume here:** release `v0.2.0`, then start Stage 3 on `0.3.0-SNAPSHOT`.
+- [x] `v0.2.0` tagged, but the tag points at the same commit as `v0.1.0` (`develop` was not merged into `main`, and `CHANGELOG.md` has no `0.2.0` section). The user decided to leave it. For `v0.3.0`: merge first, check the version on `main`, then tag; add the Stage 2 changes to the changelog too.
+- [x] `develop` is at `0.3.0-SNAPSHOT`.
+- [x] Step 3.1: `ProductController.getById` and `ProductResponse` written by the user; `GET /api/v1/products/1` returns JSON, `/999` returns 500.
+- [ ] Review fix: `productService` in `ProductController` must be `private final`; commit.
+- [ ] **Resume here:** the user explains why 500 is wrong for a missing product; then step 3.2, error handling (`@RestControllerAdvice`, `ProblemDetail`).
 
 
 
@@ -102,7 +106,7 @@ Last updated: 2026-12-28. All stages are listed in `roadmap.md`.
 - **Stale `.class` file:** if compilation fails, the old `.class` stays, and `java` runs that old version.
 - **JIT:** translates frequently executed bytecode into machine code at runtime.
 - **GC (garbage collector):** part of the JVM; frees the memory of objects that are no longer reachable.
-- **Naming:** packages lowercase, classes PascalCase, methods and variables camelCase, constants UPPER_SNAKE_CASE.
+- **Naming:** packages lowercase, classes PascalCase, methods and variables camelCase, constants UPPER_SNAKE_CASE. A field that holds a bean is usually named after its type: `ProductService productService`. Controller methods have no fixed standard; we use the same names as the service (`getById`, `search`, `create`, `update`, `delete`). Spring matches requests by the annotation, not by the method name.
 - **Spring Initializr:** generates the project skeleton.
 - **Maven:** build and dependency management tool; downloads libraries, compiles, tests, packages. It does not replace the JDK: it uses the JDK compiler and the JVM in the right order with the right classpath, and Maven itself runs on the JVM.
 - **`pom.xml`:** Maven's configuration file; dependencies are declared with `groupId`, `artifactId`, `version`.
@@ -181,3 +185,10 @@ Last updated: 2026-12-28. All stages are listed in `roadmap.md`.
 - **Transitive dependency:** a library we did not declare, brought by one that we did; Maven reads the `pom.xml` of each library too. `dependency:tree` shows who brought what.
 - **Spring / Spring Framework / Spring Boot:** Spring Framework is the core (container, DI, MVC, transactions); Spring Boot is built on it and adds auto-configuration, starters, an embedded server and the executable jar; "Spring" can mean the framework or the whole family (Data, Security, ...). The package name shows the source: `org.springframework.boot...` is Boot.
 - **Annotation retention:** how long an annotation is kept. `SOURCE`: only in the `.java` file, the compiler drops it (`@Override`); `CLASS` (the default): written to the `.class` file but not visible to reflection; `RUNTIME`: written to the `.class` file and readable by reflection while the program runs (`@Service`, `@Test`). The bytecode holds only the mark, not extra code.
+- **API:** the agreed way one piece of software uses another: what can be called, with which input, and what comes back. The public methods of a class or library are an API too; a web API is used over HTTP.
+- **REST:** an architectural style for web APIs, not a library or a protocol. Resources have addresses (`/products/1`), the HTTP method says what to do, the status code gives the result, and the server keeps no client session between requests (stateless).
+- **HTTP / JSON / REST:** HTTP is the protocol (methods, addresses, headers, status codes, body); JSON is a data format for the body; REST is a style that says how to use them. The `Content-Type` header says which format the body has, `Accept` says which format the client wants.
+- **Tomcat:** the web server (servlet container): listens on port 8080, reads the HTTP request, gives it to a thread and sends the response back. Spring Boot runs it inside our JVM process (embedded).
+- **Spring MVC:** the web part of Spring Framework. Its `DispatcherServlet` receives every request from Tomcat, finds the matching controller method, prepares its parameters and has the result converted to JSON (by the Jackson library).
+- **MVC:** Model (data), View (what is shown), Controller (handles the request). In a REST API there is no HTML page; the JSON takes the place of the view.
+- **`ResponseEntity<T>`:** Spring's wrapper for a whole HTTP response: status code, headers and body. Returning the DTO directly gives 200; use `ResponseEntity` when the method must choose the status or add headers.
