@@ -77,8 +77,11 @@ Last updated: 2026-12-28. All stages are listed in `roadmap.md`.
 - [x] `v0.2.0` tagged, but the tag points at the same commit as `v0.1.0` (`develop` was not merged into `main`, and `CHANGELOG.md` has no `0.2.0` section). The user decided to leave it. For `v0.3.0`: merge first, check the version on `main`, then tag; add the Stage 2 changes to the changelog too.
 - [x] `develop` is at `0.3.0-SNAPSHOT`.
 - [x] Step 3.1: `ProductController.getById` and `ProductResponse` written by the user; `GET /api/v1/products/1` returns JSON, `/999` returns 500.
-- [ ] Review fix: `productService` in `ProductController` must be `private final`; commit.
-- [ ] **Resume here:** the user explains why 500 is wrong for a missing product; then step 3.2, error handling (`@RestControllerAdvice`, `ProblemDetail`).
+- [x] Review fix: `productService` in `ProductController` is `private final`; committed.
+- [x] The user explained why a missing product is 404 and not 500.
+- [x] Step 3.2: `NotFoundException` and `GlobalExceptionHandler` written by the user; `/products/999` returns 404 with a `ProblemDetail`.
+- [ ] Review fixes: remove the `IllegalArgumentException` handler (copied from the example), rename the other method to `handleNotFound`; commit.
+- [ ] **Resume here:** step 3.3, `POST /api/v1/products` with `@RequestBody`, `@Valid` and 201.
 
 
 
@@ -192,3 +195,6 @@ Last updated: 2026-12-28. All stages are listed in `roadmap.md`.
 - **Spring MVC:** the web part of Spring Framework. Its `DispatcherServlet` receives every request from Tomcat, finds the matching controller method, prepares its parameters and has the result converted to JSON (by the Jackson library).
 - **MVC:** Model (data), View (what is shown), Controller (handles the request). In a REST API there is no HTML page; the JSON takes the place of the view.
 - **`ResponseEntity<T>`:** Spring's wrapper for a whole HTTP response: status code, headers and body. Returning the DTO directly gives 200; use `ResponseEntity` when the method must choose the status or add headers.
+- **`@RestControllerAdvice` / `@ExceptionHandler`:** a bean that handles the exceptions of all controllers in one place; each `@ExceptionHandler` method handles one exception type and its subclasses.
+- **`ProblemDetail`:** Spring's class for the standard JSON error format (RFC 9457): `type`, `title`, `status`, `detail`, `instance`.
+- **Handlers also match the cause:** if no `@ExceptionHandler` fits the exception itself, Spring looks at its cause. `/products/abc` reached our `IllegalArgumentException` handler this way, because the cause was a `NumberFormatException`.

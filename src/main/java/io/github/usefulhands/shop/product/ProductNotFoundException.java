@@ -1,6 +1,8 @@
 package io.github.usefulhands.shop.product;
 
-public class ProductNotFoundException extends RuntimeException {
+import io.github.usefulhands.shop.common.NotFoundException;
+
+public class ProductNotFoundException extends NotFoundException {
 
     public ProductNotFoundException(Long id) {
         super("product with id: " + id + ", not found");

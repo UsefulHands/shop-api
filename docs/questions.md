@@ -266,3 +266,12 @@ Both work. Returning the DTO gives 200 with the DTO as the body, which is enough
 
 ### Is it wrong to throw an exception when a product is not found?
 No. The service cannot return the product it promised, so it throws, and it does not need to know about HTTP. What would be wrong is leaving the exception unhandled, because the client then gets a 500. One central place translates it to the right status code. The alternative is to return an `Optional` and let each controller method build the "not found" response, which repeats the same code.
+
+### Why is a missing product a 404 and not a 500?
+4xx means the problem is in the request, 5xx means the server failed. Asking for a product that does not exist is not a server failure. The difference matters to others: a client may retry after a 500 but should not repeat the same request after a 404, and monitoring usually raises an alarm for 5xx.
+
+### How do we turn exceptions into HTTP responses in one place?
+With a class marked `@RestControllerAdvice`. Its `@ExceptionHandler` methods run when a controller call throws an exception of the given type or a subclass. We return a `ProblemDetail`, the standard JSON error format (RFC 9457). The service stays free of HTTP, and the controllers need no `try/catch`.
+
+### Why should we not map every `IllegalArgumentException` to 400?
+It is a very general exception: the JDK, the libraries and our own code throw it, also for bugs that have nothing to do with the request. Such a bug would look like the client's mistake, and an internal message could reach the client. Map specific exceptions instead, such as `NotFoundException` to 404.
