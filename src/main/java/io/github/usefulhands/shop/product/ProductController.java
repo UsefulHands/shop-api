@@ -1,8 +1,10 @@
 package io.github.usefulhands.shop.product;
 
 import java.net.URI;
-import java.util.List;
 
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.web.PageableDefault;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -13,6 +15,7 @@ import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import io.github.usefulhands.shop.common.Money;
+import io.github.usefulhands.shop.common.PageResponse;
 import jakarta.validation.Valid;
 
 @RestController
@@ -43,9 +46,9 @@ public class ProductController {
     }
 
     @GetMapping
-    public List<ProductResponse> search(@RequestParam String keyword) {
-        return productService.search(keyword).stream()
-        .map(p -> ProductResponse.from(p))
-        .toList();
+    public PageResponse<ProductResponse> search(@RequestParam String keyword, @PageableDefault(size = 20, sort = "id") Pageable pageable) {
+        Page<Product> products = productService.search(keyword, pageable);          // 1
+        Page<ProductResponse> responses = products.map(ProductResponse::from);      // 2
+        return PageResponse.from(responses);
     }
 }

@@ -10,6 +10,7 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.NullAndEmptySource;
+import org.springframework.data.domain.PageRequest;
 
 import io.github.usefulhands.shop.category.Category;
 import io.github.usefulhands.shop.category.CategoryNotFoundException;
@@ -37,7 +38,7 @@ public class ProductServiceTest {
         CategoryService categoryService = new CategoryService(new InMemoryCategoryRepository());
         ProductService service = new ProductService(repository, categoryService);
 
-        assertEquals(List.of(a), service.search("Producta"));
+        assertEquals(List.of(a), service.search("Producta", PageRequest.of(0, 20)).getContent());
     }
 
     @Test
@@ -48,7 +49,7 @@ public class ProductServiceTest {
         CategoryService categoryService = new CategoryService(new InMemoryCategoryRepository());
         ProductService service = new ProductService(repository, categoryService);
 
-        assertEquals(List.of(), service.search("ProductB"));
+        assertEquals(List.of(), service.search("ProductB", PageRequest.of(0, 20)).getContent());
     }
 
     @ParameterizedTest
@@ -60,7 +61,7 @@ public class ProductServiceTest {
         CategoryService categoryService = new CategoryService(new InMemoryCategoryRepository());
         ProductService service = new ProductService(repository, categoryService);
 
-        assertEquals(List.of(), service.search(s));
+        assertEquals(List.of(), service.search(s, PageRequest.of(0, 20)).getContent());
     }
 
     @Test 

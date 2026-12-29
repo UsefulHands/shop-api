@@ -7,6 +7,7 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.data.domain.PageRequest;
 import org.springframework.test.context.ActiveProfiles;
 
 import io.github.usefulhands.shop.category.Category;
@@ -24,7 +25,7 @@ public class SampleProductLoaderTest {
 
     @Test
     public void searchGivesOneResultAndCorrectName() {
-        List<Product> result = productService.search("ProductA");
+        List<Product> result = productService.search("ProductA", PageRequest.of(0, 20)).getContent();
 
         assertEquals(1, result.size());
         assertEquals("ProductA", result.get(0).getName());
@@ -32,7 +33,7 @@ public class SampleProductLoaderTest {
 
     @Test
     public void sampleProductBelongsToExistingCategory() {
-        Product product = productService.search("ProductA").get(0);
+        Product product = productService.search("ProductA", PageRequest.of(0, 20)).getContent().get(0);
 
         Category category = categoryService.getById(product.getCategoryId());
 
