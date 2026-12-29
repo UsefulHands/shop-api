@@ -3,7 +3,7 @@
 Last updated: 2026-12-29. All stages are listed in `roadmap.md`.
 
 ## Current position
-**Stage 3, step 3.7: Flyway and the first tables**
+**Stage 3, step 3.9: `Product` with JPA**
 
 ### Stage 0 (finished)
 - [x] JDK (Temurin 25.0.5.1 LTS), `JAVA_HOME` and the VS Code Java extensions are set up.
@@ -92,8 +92,13 @@ Last updated: 2026-12-29. All stages are listed in `roadmap.md`.
 - [x] Review fixes of step 3.5 done and committed; the user explained that an empty list is a correct answer to a search.
 - [x] PostgreSQL 18.7 installed (on drive `D:`); the `shop` user and the `shop` database are created and the connection works in `psql`.
 - [x] Step 3.6: the application connects to PostgreSQL (`spring-boot-starter-jdbc`, driver with `runtime` scope, password from `.env`); checked with a query at startup; 49 tests pass; committed.
-- [ ] Delete the temporary `PostgresConnectionCheck` (it was committed with step 3.6).
-- [ ] **Resume here:** step 3.7, Flyway: `spring-boot-starter-flyway`, `flyway-database-postgresql`, and `V1__create_category_and_product.sql` with a primary key, a foreign key and a unique category name (ignoring case).
+- [x] The temporary `PostgresConnectionCheck` is deleted.
+- [x] Step 3.7: Flyway creates the `category` and `product` tables (`V1`, written by the user); a unique index on the product name was removed, because products may share a name; 49 tests pass; committed.
+- [x] Step 3.8: `Category` is stored in PostgreSQL with Spring Data JPA (`findByNameIgnoreCase`); `InMemoryCategoryRepository` is a fake in `src/test`; `SampleProductLoader` finds or creates its categories; 49 tests pass twice in a row and the table keeps two categories.
+- [ ] Commit step 3.8.
+- [ ] **Resume here:** review of Stage 3 so far (steps 3.1 to 3.8), asked for by the user: summary and 8 questions; the questions answered wrongly go to the Stage 3 interview questions.
+- [ ] Then step 3.9, the same for `Product`: `Money` as `@Embeddable`, `findByNameContainingIgnoreCase`, the in-memory repository moves to `src/test`; `SampleProductLoader` must not add its products again at every start.
+- [ ] Later: a separate database for the tests; they use the development database now.
 
 
 
@@ -227,6 +232,14 @@ Last updated: 2026-12-29. All stages are listed in `roadmap.md`.
 - **`.env` and `spring.config.import`:** `optional:file:.env[.properties]` makes Spring Boot read `.env` as a properties file; `${DB_PASSWORD}` then takes the value from there, so the password is never committed.
 - **Flyway migration:** a numbered SQL file (`V1__...sql`) in `db/migration`. Flyway runs the new ones in order at startup and records them with a checksum in `flyway_schema_history`; a file that has run must not change, a correction is a new file.
 - **Database constraints:** `PRIMARY KEY`, `NOT NULL`, `UNIQUE`, `REFERENCES` (foreign key), `CHECK`. The database applies them whoever writes the data, also when two requests come at the same moment.
+- **JPA / Hibernate / Spring Data JPA:** JPA is the standard for storing Java objects in tables, Hibernate implements it and writes the SQL, Spring Data JPA writes the repository classes for us.
+- **`@Entity`:** a class whose objects are rows of a table. It needs an `@Id` and a constructor without parameters (may be `protected`), which Hibernate uses when it reads a row; the fields cannot be `final`.
+- **`@GeneratedValue(strategy = GenerationType.IDENTITY)`:** the database gives the id at the `INSERT`, so the id is `null` until the object is saved.
+- **Derived query:** Spring Data reads the method name (`findByNameIgnoreCase`) and writes the query.
+- **Fake:** a simple working implementation used only in tests, for example an in-memory repository.
+- **Limit of a fake:** it does not run the real SQL. The case-sensitive `findByName` query passed the fake, which used `equalsIgnoreCase`; only a test against the real database can catch this.
+- **Gaps in ids:** a failed `INSERT` still uses up a number of the identity counter, so ids are unique but not always consecutive.
+- **`@Embeddable`:** a value object without its own id or table; its fields become columns of the table of its owner (`Money` gives `amount` and `currency`). Hibernate also accepts records here.
 - **Method reference:** `ProductResponse::from` is a short way to write `p -> ProductResponse.from(p)`.
 - **`Locale.ROOT` with `toLowerCase`:** without it the result depends on the language of the computer (in Turkish `"I"` becomes `"ı"`).
 - **Jackson:** the library that converts JSON to Java objects (deserialization) and back (serialization). It looks at the Java type of each record field to decide how to read the JSON value: `"TRY"` becomes a `Currency`, `149.90` a `BigDecimal`.

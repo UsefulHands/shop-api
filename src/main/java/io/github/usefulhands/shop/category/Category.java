@@ -1,13 +1,31 @@
 package io.github.usefulhands.shop.category;
 
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+
+@Entity
 public class Category {
-    private final Long id;
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
     private String name;
 
     public Category(Long id, String name) {
         checkId(id);
         nameControl(name);
         this.id = id;
+        this.name = name;
+    }
+
+    protected Category() {
+
+    }
+
+    protected Category(String name) {
+        nameControl(name);
         this.name = name;
     }
 

@@ -25,8 +25,8 @@ public class SampleProductLoader implements CommandLineRunner {
 
     @Override
     public void run(String... args) {
-        Category categoryA = categoryService.create("CategoryA");
-        Category categoryB = categoryService.create("CategoryB");
+        Category categoryA = categoryService.findByName("CategoryA").orElseGet(() -> categoryService.create("CategoryA"));
+        Category categoryB = categoryService.findByName("CategoryB").orElseGet(() -> categoryService.create("CategoryB"));
 
         productService.create("ProductA", price("0.55"), categoryA.getId());
         productService.create("ProductB", price("0.65"), categoryA.getId());
