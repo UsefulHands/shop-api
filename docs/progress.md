@@ -104,8 +104,9 @@ Last updated: 2026-12-29. All stages are listed in `roadmap.md`.
 - [x] A product added with `POST` is still found after a restart (checked by the user with curl).
 - [x] Step 3.10, part 1: `search(keyword, pageable)` returns `Page<Product>` in the repository, the service and the fake; 48 tests pass twice in a row.
 - [x] Step 3.10, part 2: `GET /products?keyword=...&page=...&size=...` returns `PageResponse<ProductResponse>`; checked with curl (first, last and too high page, blank keyword); 48 tests pass.
-- [ ] Remove the unused imports in `ProductController`; commit step 3.10.
-- [ ] **Resume here:** an unknown sort field (`?sort=nope`) gives 500; it must give 400 (`@ExceptionHandler` for `PropertyReferenceException`).
+- [x] Unused imports removed; step 3.10 committed. The sort error fix still has to be committed.
+- [x] An unknown sort field gives 400 with `Unknown field: ...` (`@ExceptionHandler` for `PropertyReferenceException`, code given by Claude on request); checked by the user with curl.
+- [ ] **Resume here:** step 3.11, category endpoints written by the user alone as practice: `POST /api/v1/categories` (201), `GET /{id}` (200 or 404); a name that is taken gives 409 through our own `ConflictException`.
 - [ ] Later: a separate database for the tests; they use the development database now.
 
 
@@ -261,6 +262,7 @@ Last updated: 2026-12-29. All stages are listed in `roadmap.md`.
 - **Paging needs an order:** without `ORDER BY` the database may return the rows in any order, so a row can appear on two pages or on none. Always sort by a unique field, for example `id`.
 - **`Page.map`:** converts the rows of a page and keeps the page information.
 - **A page after the last one** is 200 with an empty list, not 404: the list exists, it only has no rows there.
+- **500 means that nobody caught the exception:** `ResponseEntityExceptionHandler` knows only the exceptions of Spring MVC; for others, also from Spring Data, we write an `@ExceptionHandler`.
 - **`@Embeddable`:** a value object without its own id or table; its fields become columns of the table of its owner (`Money` gives `amount` and `currency`). Hibernate also accepts records here.
 - **Method reference:** `ProductResponse::from` is a short way to write `p -> ProductResponse.from(p)`.
 - **`Locale.ROOT` with `toLowerCase`:** without it the result depends on the language of the computer (in Turkish `"I"` becomes `"ı"`).
