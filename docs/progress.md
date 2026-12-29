@@ -3,7 +3,7 @@
 Last updated: 2026-12-29. All stages are listed in `roadmap.md`.
 
 ## Current position
-**Stage 3, step 3.4: validation errors with field names**
+**Stage 3, step 3.5: product search endpoint**
 
 ### Stage 0 (finished)
 - [x] JDK (Temurin 25.0.5.1 LTS), `JAVA_HOME` and the VS Code Java extensions are set up.
@@ -85,8 +85,10 @@ Last updated: 2026-12-29. All stages are listed in `roadmap.md`.
 - [x] Review fix: `@Digits` on `amount`; 0.001 now gives 400.
 - [x] Remove the unused imports in `ProductController`; rename `handleIllegalArgument` to `handleNotFound`; commit step 3.3.
 - [x] Step 3.4: `GlobalExceptionHandler` extends `ResponseEntityExceptionHandler`; a validation error lists the wrong fields in `errors`; checked with curl: validation, broken JSON and a wrong id type give 400, a missing product 404, all as `ProblemDetail`.
-- [ ] **Resume here:** the user explains why broken JSON has no `errors` field; commit step 3.4.
-- [ ] Step 3.5: `GET /api/v1/products?keyword=...` with `@RequestParam`; move the filtering of `search` to the repository.
+- [x] Step 3.4 committed; broken JSON has no `errors` because no object was created, so `@Valid` never ran (explained by Claude; the user then applied it correctly to `"amount": "abc"`).
+- [x] The idea of the user: a value of the wrong type also names its field. `handleHttpMessageNotReadable` is overridden (Claude wrote it on request); the existing tests still pass.
+- [ ] Fix the indentation and commit the wrong type change.
+- [ ] **Resume here:** step 3.5, `GET /api/v1/products?keyword=...` with `@RequestParam`; move the filtering of `search` to the repository.
 
 
 
@@ -209,6 +211,9 @@ Last updated: 2026-12-29. All stages are listed in `roadmap.md`.
 - **`ResponseEntityExceptionHandler`:** Spring's base class that already turns the exceptions of Spring MVC into `ProblemDetail` answers; we extend it and override only the method we want to change.
 - **`MethodArgumentNotValidException`:** thrown when `@Valid` on a `@RequestBody` fails; `getFieldErrors()` gives the field name and message of each broken rule.
 - **`ex.getBody()` returns a reference:** it is the same `ProblemDetail` object that the exception holds, not a copy, so a field added with `setProperty` is also in the answer that `super.handleMethodArgumentNotValid` sends.
+- **`@Override` or `@ExceptionHandler` in the handler class:** override the method for exceptions that `ResponseEntityExceptionHandler` already handles; use `@ExceptionHandler` for our own exceptions. A second `@ExceptionHandler` for the same type stops the startup with an "ambiguous" error.
+- **`getCause()`:** the original exception inside another one. Spring wraps the error of Jackson (`InvalidFormatException`) in `HttpMessageNotReadableException`; `getPath()` of the cause gives the field.
+- **Pattern matching for `instanceof`:** `if (x instanceof Type t)` checks the type and declares `t`, so no cast is needed.
 - **Jackson:** the library that converts JSON to Java objects (deserialization) and back (serialization). It looks at the Java type of each record field to decide how to read the JSON value: `"TRY"` becomes a `Currency`, `149.90` a `BigDecimal`.
 - **`HttpMessageConverter`:** the Spring MVC interface between the HTTP body and Java objects; Spring picks one by the `Content-Type` header and the parameter type. The JSON one uses Jackson. No fitting converter gives 415; JSON that cannot be converted gives 400 (`HttpMessageNotReadableException`), before `@Valid` runs.
 - **Options of the parameter annotations:** `@PathVariable` has `name` and `required`; `@RequestBody` has only `required`; `@RequestParam` and `@RequestHeader` have `name`, `required` and `defaultValue`. `required` is `true` by default, and a `defaultValue` makes the parameter optional.
