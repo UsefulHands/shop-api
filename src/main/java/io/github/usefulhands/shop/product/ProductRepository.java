@@ -8,4 +8,5 @@ public interface ProductRepository {
     public Long nextId();
     public Optional<Product> findById(Long id);
     public List<Product> findAll();
+    public List<Product> findByNameContaining(String keyword);
 }

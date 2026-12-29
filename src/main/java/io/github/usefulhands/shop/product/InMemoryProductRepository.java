@@ -1,6 +1,7 @@
 package io.github.usefulhands.shop.product;
 
 import java.util.List;
+import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentSkipListMap;
@@ -42,5 +43,12 @@ public class InMemoryProductRepository implements ProductRepository {
     @Override
     public List<Product> findAll() {
         return List.copyOf(products.values());
+    }
+
+    @Override
+    public List<Product> findByNameContaining(String keyword) {
+        return products.values().stream()
+        .filter(p -> p.getName().toLowerCase(Locale.ROOT).contains(keyword.toLowerCase(Locale.ROOT)))
+        .toList();
     }
 }

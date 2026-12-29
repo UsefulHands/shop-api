@@ -1,7 +1,6 @@
 package io.github.usefulhands.shop.product;
 
 import java.util.List;
-import java.util.Locale;
 import java.util.Objects;
 import java.util.Optional;
 
@@ -38,9 +37,6 @@ public class ProductService {
 
     public List<Product> search(String keyword) {
         if(keyword == null || keyword.isBlank()) return List.of();
-        return productRepository.findAll()
-        .stream()
-        .filter(p -> p.getName().toLowerCase(Locale.ROOT).contains(keyword.toLowerCase(Locale.ROOT)))
-        .toList();
+        return productRepository.findByNameContaining(keyword);
     }
 }

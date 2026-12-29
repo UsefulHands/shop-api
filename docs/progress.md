@@ -87,8 +87,10 @@ Last updated: 2026-12-29. All stages are listed in `roadmap.md`.
 - [x] Step 3.4: `GlobalExceptionHandler` extends `ResponseEntityExceptionHandler`; a validation error lists the wrong fields in `errors`; checked with curl: validation, broken JSON and a wrong id type give 400, a missing product 404, all as `ProblemDetail`.
 - [x] Step 3.4 committed; broken JSON has no `errors` because no object was created, so `@Valid` never ran (explained by Claude; the user then applied it correctly to `"amount": "abc"`).
 - [x] The idea of the user: a value of the wrong type also names its field. `handleHttpMessageNotReadable` is overridden (Claude wrote it on request); the existing tests still pass.
-- [ ] Fix the indentation and commit the wrong type change.
-- [ ] **Resume here:** step 3.5, `GET /api/v1/products?keyword=...` with `@RequestParam`; move the filtering of `search` to the repository.
+- [x] The wrong type change is committed.
+- [x] Step 3.5: `GET /api/v1/products?keyword=...` written by the user; the filtering is in `ProductRepository.findByNameContaining`, the blank keyword rule stays in the service; checked with curl (match, no match and blank give 200, no `keyword` gives 400); 49 tests pass.
+- [ ] **Resume here:** review fixes of step 3.5 (remove `@PathVariable` from `search`, remove the unused imports `ArrayList` and `Locale`), commit; the user explains why "no match" is 200 and not 404.
+- [ ] Step 3.6: PostgreSQL: run a database and connect the application to it.
 
 
 
@@ -214,6 +216,9 @@ Last updated: 2026-12-29. All stages are listed in `roadmap.md`.
 - **`@Override` or `@ExceptionHandler` in the handler class:** override the method for exceptions that `ResponseEntityExceptionHandler` already handles; use `@ExceptionHandler` for our own exceptions. A second `@ExceptionHandler` for the same type stops the startup with an "ambiguous" error.
 - **`getCause()`:** the original exception inside another one. Spring wraps the error of Jackson (`InvalidFormatException`) in `HttpMessageNotReadableException`; `getPath()` of the cause gives the field.
 - **Pattern matching for `instanceof`:** `if (x instanceof Type t)` checks the type and declares `t`, so no cast is needed.
+- **`@RequestParam`:** reads a value after the `?` in the address; the parameter name must match. A missing required parameter gives 400, an empty one (`?keyword=`) is an empty string and reaches the method.
+- **Method reference:** `ProductResponse::from` is a short way to write `p -> ProductResponse.from(p)`.
+- **`Locale.ROOT` with `toLowerCase`:** without it the result depends on the language of the computer (in Turkish `"I"` becomes `"ı"`).
 - **Jackson:** the library that converts JSON to Java objects (deserialization) and back (serialization). It looks at the Java type of each record field to decide how to read the JSON value: `"TRY"` becomes a `Currency`, `149.90` a `BigDecimal`.
 - **`HttpMessageConverter`:** the Spring MVC interface between the HTTP body and Java objects; Spring picks one by the `Content-Type` header and the parameter type. The JSON one uses Jackson. No fitting converter gives 415; JSON that cannot be converted gives 400 (`HttpMessageNotReadableException`), before `@Valid` runs.
 - **Options of the parameter annotations:** `@PathVariable` has `name` and `required`; `@RequestBody` has only `required`; `@RequestParam` and `@RequestHeader` have `name`, `required` and `defaultValue`. `required` is `true` by default, and a `defaultValue` makes the parameter optional.
