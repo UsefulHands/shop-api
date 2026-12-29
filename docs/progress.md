@@ -3,7 +3,7 @@
 Last updated: 2026-12-29. All stages are listed in `roadmap.md`.
 
 ## Current position
-**Stage 3, step 3.5: product search endpoint**
+**Stage 3, step 3.6: PostgreSQL**
 
 ### Stage 0 (finished)
 - [x] JDK (Temurin 25.0.5.1 LTS), `JAVA_HOME` and the VS Code Java extensions are set up.
@@ -89,8 +89,10 @@ Last updated: 2026-12-29. All stages are listed in `roadmap.md`.
 - [x] The idea of the user: a value of the wrong type also names its field. `handleHttpMessageNotReadable` is overridden (Claude wrote it on request); the existing tests still pass.
 - [x] The wrong type change is committed.
 - [x] Step 3.5: `GET /api/v1/products?keyword=...` written by the user; the filtering is in `ProductRepository.findByNameContaining`, the blank keyword rule stays in the service; checked with curl (match, no match and blank give 200, no `keyword` gives 400); 49 tests pass.
-- [ ] **Resume here:** review fixes of step 3.5 (remove `@PathVariable` from `search`, remove the unused imports `ArrayList` and `Locale`), commit; the user explains why "no match" is 200 and not 404.
-- [ ] Step 3.6: PostgreSQL: run a database and connect the application to it.
+- [x] Review fixes of step 3.5 done and committed; the user explained that an empty list is a correct answer to a search.
+- [x] PostgreSQL 18.7 installed (on drive `D:`); the `shop` user and the `shop` database are created and the connection works in `psql`.
+- [ ] **Resume here:** step 3.6, connect the application: add `spring-boot-starter-jdbc` and the `postgresql` driver, put the `spring.datasource` settings in `application.properties`, read the password from `.env`; prove the connection with a temporary `CommandLineRunner` that uses `JdbcTemplate`.
+- [ ] Step 3.7: Flyway and the first tables.
 
 
 
@@ -108,6 +110,7 @@ Last updated: 2026-12-29. All stages are listed in `roadmap.md`.
 - **Package layout:** feature packages sit directly under the base package (`product`, `cart`), without a `features` folder.
 - **Branches:** daily work is on `develop`.
 - **Product currency is fixed:** `changePrice` must keep the currency; otherwise `Cart.total()` fails later. Orders will store their own copy of the price.
+- **Database on the computer:** PostgreSQL is installed directly on Windows, without Docker, to keep the setup light; the user already knows the idea of Docker. We look at Docker again when Testcontainers and the Dockerfile come (Stage 8). AWS RDS was discussed and not chosen for development.
 
 ## Concepts discussed
 - **JDK / JRE / JVM:** JDK = development tools + JRE; JRE = standard libraries + JVM; the JVM runs bytecode. Newer JDKs have no separate `jre` folder.
@@ -217,6 +220,10 @@ Last updated: 2026-12-29. All stages are listed in `roadmap.md`.
 - **`getCause()`:** the original exception inside another one. Spring wraps the error of Jackson (`InvalidFormatException`) in `HttpMessageNotReadableException`; `getPath()` of the cause gives the field.
 - **Pattern matching for `instanceof`:** `if (x instanceof Type t)` checks the type and declares `t`, so no cast is needed.
 - **`@RequestParam`:** reads a value after the `?` in the address; the parameter name must match. A missing required parameter gives 400, an empty one (`?keyword=`) is an empty string and reaches the method.
+- **404 or an empty list:** `/products/999` names one resource that does not exist, so 404; `/products?keyword=x` names the list, which exists and may be empty, so 200. A 4xx is an expected case for the server, but still tells the client that the request could not be fulfilled.
+- **JDBC and driver:** JDBC is the standard Java API for talking to a relational database; the driver (`org.postgresql`) implements it for one database. We need the driver only at run time, so its scope is `runtime`.
+- **`DataSource` and connection pool:** Spring Boot creates a `DataSource` bean from the `spring.datasource` settings. It keeps opened connections (HikariCP) and lends them out, because opening a new one for every query is slow.
+- **`.env` and `spring.config.import`:** `optional:file:.env[.properties]` makes Spring Boot read `.env` as a properties file; `${DB_PASSWORD}` then takes the value from there, so the password is never committed.
 - **Method reference:** `ProductResponse::from` is a short way to write `p -> ProductResponse.from(p)`.
 - **`Locale.ROOT` with `toLowerCase`:** without it the result depends on the language of the computer (in Turkish `"I"` becomes `"ı"`).
 - **Jackson:** the library that converts JSON to Java objects (deserialization) and back (serialization). It looks at the Java type of each record field to decide how to read the JSON value: `"TRY"` becomes a `Currency`, `149.90` a `BigDecimal`.
