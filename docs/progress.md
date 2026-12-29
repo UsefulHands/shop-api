@@ -3,7 +3,7 @@
 Last updated: 2026-12-29. All stages are listed in `roadmap.md`.
 
 ## Current position
-**Stage 3, step 3.6: PostgreSQL**
+**Stage 3, step 3.7: Flyway and the first tables**
 
 ### Stage 0 (finished)
 - [x] JDK (Temurin 25.0.5.1 LTS), `JAVA_HOME` and the VS Code Java extensions are set up.
@@ -91,8 +91,9 @@ Last updated: 2026-12-29. All stages are listed in `roadmap.md`.
 - [x] Step 3.5: `GET /api/v1/products?keyword=...` written by the user; the filtering is in `ProductRepository.findByNameContaining`, the blank keyword rule stays in the service; checked with curl (match, no match and blank give 200, no `keyword` gives 400); 49 tests pass.
 - [x] Review fixes of step 3.5 done and committed; the user explained that an empty list is a correct answer to a search.
 - [x] PostgreSQL 18.7 installed (on drive `D:`); the `shop` user and the `shop` database are created and the connection works in `psql`.
-- [ ] **Resume here:** step 3.6, connect the application: add `spring-boot-starter-jdbc` and the `postgresql` driver, put the `spring.datasource` settings in `application.properties`, read the password from `.env`; prove the connection with a temporary `CommandLineRunner` that uses `JdbcTemplate`.
-- [ ] Step 3.7: Flyway and the first tables.
+- [x] Step 3.6: the application connects to PostgreSQL (`spring-boot-starter-jdbc`, driver with `runtime` scope, password from `.env`); checked with a query at startup; 49 tests pass; committed.
+- [ ] Delete the temporary `PostgresConnectionCheck` (it was committed with step 3.6).
+- [ ] **Resume here:** step 3.7, Flyway: `spring-boot-starter-flyway`, `flyway-database-postgresql`, and `V1__create_category_and_product.sql` with a primary key, a foreign key and a unique category name (ignoring case).
 
 
 
@@ -224,6 +225,8 @@ Last updated: 2026-12-29. All stages are listed in `roadmap.md`.
 - **JDBC and driver:** JDBC is the standard Java API for talking to a relational database; the driver (`org.postgresql`) implements it for one database. We need the driver only at run time, so its scope is `runtime`.
 - **`DataSource` and connection pool:** Spring Boot creates a `DataSource` bean from the `spring.datasource` settings. It keeps opened connections (HikariCP) and lends them out, because opening a new one for every query is slow.
 - **`.env` and `spring.config.import`:** `optional:file:.env[.properties]` makes Spring Boot read `.env` as a properties file; `${DB_PASSWORD}` then takes the value from there, so the password is never committed.
+- **Flyway migration:** a numbered SQL file (`V1__...sql`) in `db/migration`. Flyway runs the new ones in order at startup and records them with a checksum in `flyway_schema_history`; a file that has run must not change, a correction is a new file.
+- **Database constraints:** `PRIMARY KEY`, `NOT NULL`, `UNIQUE`, `REFERENCES` (foreign key), `CHECK`. The database applies them whoever writes the data, also when two requests come at the same moment.
 - **Method reference:** `ProductResponse::from` is a short way to write `p -> ProductResponse.from(p)`.
 - **`Locale.ROOT` with `toLowerCase`:** without it the result depends on the language of the computer (in Turkish `"I"` becomes `"ı"`).
 - **Jackson:** the library that converts JSON to Java objects (deserialization) and back (serialization). It looks at the Java type of each record field to decide how to read the JSON value: `"TRY"` becomes a `Currency`, `149.90` a `BigDecimal`.
