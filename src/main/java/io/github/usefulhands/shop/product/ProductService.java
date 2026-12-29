@@ -6,6 +6,7 @@ import java.util.Optional;
 
 import org.springframework.stereotype.Service;
 
+import io.github.usefulhands.shop.category.Category;
 import io.github.usefulhands.shop.category.CategoryService;
 import io.github.usefulhands.shop.common.Money;
 
@@ -25,9 +26,7 @@ public class ProductService {
     public Product create(String name, Money price, Long categoryId) {
         categoryService.getById(categoryId);
 
-        Product p = new Product(productRepository.nextId(), name, price, categoryId);
-        productRepository.save(p);
-        return p;
+        return productRepository.save(new Product(name, price, categoryId));
     }
 
     public Product getById(Long id) {
@@ -37,6 +36,6 @@ public class ProductService {
 
     public List<Product> search(String keyword) {
         if(keyword == null || keyword.isBlank()) return List.of();
-        return productRepository.findByNameContaining(keyword);
+        return productRepository.findByNameContainingIgnoreCase(keyword);
     }
 }

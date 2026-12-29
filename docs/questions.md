@@ -320,3 +320,42 @@ First ask if the room should really be deleted: when past orders or reservations
 
 ### A page needs a room and its reviews together, but each has its own controller and service. What do we do?
 Default: two endpoints, `GET /rooms/5` and `GET /rooms/5/reviews`; the client can call them at the same time, and the reviews keep their own paging. If one answer is needed, add one endpoint that returns the room with a small summary (average, count, the last 3 reviews), built from both services by the controller or by a `RoomDetailService`. For a list of rooms, do not ask for the reviews room by room (1 query for 20 rooms, then 20 more: the N+1 problem); get the averages for all the ids in one query.
+
+### Why does `create` return a `ResponseEntity` and `getById` does not?
+It is about the status and the headers, not about an empty result. `create` must answer 201 and add a `Location` header, so it needs a `ResponseEntity`. `getById` always answers 200 when it succeeds, so it returns the DTO. When the product does not exist it returns nothing at all: the service throws, and the exception handler makes the 404.
+
+### In the exception handler class, when do we write `@Override` and when `@ExceptionHandler`?
+`@Override` for the exceptions of Spring MVC, such as `MethodArgumentNotValidException`: the base class `ResponseEntityExceptionHandler` already catches them, we only change the answer. `@ExceptionHandler` for our own exceptions, such as `NotFoundException`, which Spring does not know.
+
+### The service already checks that the name is free. Why do we also need a unique index?
+"Check, then save" is two steps. Two requests can check at the same moment, both see that the name is free, and both save. The database checks the index during the `INSERT`, so the second one is rejected. The index also covers data that does not come through our service. The service check is still useful, because it can give a clear message.
+
+### Why do we return `ProductResponse` and not `Product`?
+The JSON is a contract with the clients; the class is our internal design. With a DTO we can rename or add a field in `Product` without changing the API, and a private field is not published by mistake. The id is not hidden: the client needs it for `/products/1`.
+
+### What would we write without `@PathVariable`, `@RequestParam` and `@RequestBody`?
+We would take the raw `HttpServletRequest` and do the work by hand: cut the id out of the path, convert it to a `Long`, read the query parameter, read the body and give it to Jackson, run the validation, and answer 400 for every mistake. The annotations let Spring do this the same way for every endpoint, and the method can be called in a test with normal values.
+
+### What happens if we only forget the annotation?
+There is no error at startup. A simple type (`Long`, `String`) is read as an optional query parameter, so the id of `/products/1` is `null`. An object is filled from the query parameters and not from the JSON body, so its fields are `null`.
+
+### We never added Jackson, Tomcat, Hibernate or HikariCP to `pom.xml`. Where do they come from?
+From the starters. A starter has almost no code; it is a list of libraries that work together. `spring-boot-starter-webmvc` brings Spring MVC, Tomcat and Jackson; `spring-boot-starter-data-jpa` brings Spring Data JPA, Hibernate and, through the JDBC starter, HikariCP. The parent chooses versions that are tested together. When the libraries are on the classpath, auto-configuration creates their beans.
+
+### Which method names does Spring Data understand, and what happens with the others?
+The pattern is `findBy` (also `existsBy`, `countBy`, `deleteBy`) + a field of the entity + a condition: `findByName`, `findByNameContainingIgnoreCase`, `findByCategoryId`. The field must exist in the entity: `findByTitle` on `Category` stops the application at startup with "No property 'title' found". For a query that does not fit a name, we write it ourselves with `@Query`. This is a feature of Spring Data JPA, not of JPA.
+
+### What is the relation between Spring Data JPA, JPA, Hibernate and JDBC?
+Each one uses the next: the repository that Spring Data JPA creates calls the interface of JPA (`EntityManager`); Hibernate is the implementation behind it, turns objects into SQL and rows into objects; it sends the SQL through JDBC (Java Database Connectivity), and the PostgreSQL driver talks to the database.
+
+### What does `extends Repository<Category, Long>` mean?
+`Repository` is an empty interface of Spring Data. Extending it tells Spring to create the implementation. The two types say which entity it stores (`Category`) and which type its id has (`Long`). We write only the methods we need. `JpaRepository<Category, Long>` is a child of it that already has many methods (`save`, `findAll`, `deleteById`, ...); it is more common, but then a fake for tests has to implement all of them.
+
+### What is the difference between `@Id` and `@GeneratedValue`?
+`@Id` says which field is the primary key; every entity needs it. `@GeneratedValue` says that we do not set its value ourselves; with `IDENTITY` the database gives it at the `INSERT`. Without `@GeneratedValue` we must set the id before `save`, otherwise Hibernate throws an exception. That is right only when the id is known beforehand, such as a country code.
+
+### How does Hibernate know that it must write SQL for PostgreSQL?
+The URL starts with `jdbc:postgresql:`, so the PostgreSQL driver opens the connection. At startup Hibernate asks this connection for the name and version of the database and chooses the matching dialect. The dialect knows the differences between databases, so we do not have to set it.
+
+### Spring and Hibernate both read annotations and create objects. What is the difference?
+They read different annotations and care about different objects. Spring reads `@Service`, `@RestController`, `@Repository` and creates beans: the objects that do the work, one of each, connected to each other. Hibernate reads `@Entity`, `@Id`, `@Embeddable` and handles entities: the objects that hold data, one for each row. An entity is not a bean. Spring Boot starts Hibernate and gives it the `DataSource`; after that Hibernate does its own work. The import shows the owner: `org.springframework...` or `jakarta.persistence...`.

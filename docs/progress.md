@@ -3,7 +3,7 @@
 Last updated: 2026-12-29. All stages are listed in `roadmap.md`.
 
 ## Current position
-**Stage 3, step 3.9: `Product` with JPA**
+**Stage 3, step 3.10: pagination**
 
 ### Stage 0 (finished)
 - [x] JDK (Temurin 25.0.5.1 LTS), `JAVA_HOME` and the VS Code Java extensions are set up.
@@ -95,9 +95,14 @@ Last updated: 2026-12-29. All stages are listed in `roadmap.md`.
 - [x] The temporary `PostgresConnectionCheck` is deleted.
 - [x] Step 3.7: Flyway creates the `category` and `product` tables (`V1`, written by the user); a unique index on the product name was removed, because products may share a name; 49 tests pass; committed.
 - [x] Step 3.8: `Category` is stored in PostgreSQL with Spring Data JPA (`findByNameIgnoreCase`); `InMemoryCategoryRepository` is a fake in `src/test`; `SampleProductLoader` finds or creates its categories; 49 tests pass twice in a row and the table keeps two categories.
-- [ ] Commit step 3.8.
-- [ ] **Resume here:** review of Stage 3 so far (steps 3.1 to 3.8), asked for by the user: summary and 8 questions; the questions answered wrongly go to the Stage 3 interview questions.
-- [ ] Then step 3.9, the same for `Product`: `Money` as `@Embeddable`, `findByNameContainingIgnoreCase`, the in-memory repository moves to `src/test`; `SampleProductLoader` must not add its products again at every start.
+- [x] Step 3.8 committed.
+- [x] Review quiz on steps 3.1 to 3.8 (8 questions): 1, 4, 6 and 7 right; 3 and 8 partly; 2 (`ResponseEntity`) and 5 (`@Override` and `@ExceptionHandler` were swapped) wrong. The four are in `questions.md`.
+- [x] Follow-up questions: `@ExceptionHandler` for our own exception and 500 for an uncaught database error are right; 204 (`ResponseEntity.noContent()` or `@ResponseStatus`) was explained, to be used in the delete endpoint.
+- [x] Second review, asked for by the user: what each dependency does and who does what (Spring Framework, Spring Boot, Spring Data JPA, Hibernate, JPA, JDBC). To revisit: Spring Boot, not Hibernate, reads `application.properties` and creates the `DataSource`; JPA and Spring Data JPA are not the same thing.
+- [x] Step 3.9, part 1: `Money` is `@Embeddable`, `Product` is an entity (written by the user).
+- [x] Step 3.9, parts 2 and 3: `Product` is stored in PostgreSQL (`findByNameContainingIgnoreCase`), the in-memory repository is a fake in `src/test`, `SampleProductLoader` creates its products only once, `ProductWiringTest` rolls back its data; 48 tests pass twice in a row and the tables do not change.
+- [x] A product added with `POST` is still found after a restart (checked by the user with curl).
+- [ ] **Resume here:** step 3.10, pagination. Part 1: `search(keyword, pageable)` returns `Page<Product>` in the repository, the service and the fake. Part 2: the controller takes a `Pageable` and returns our own `PageResponse`.
 - [ ] Later: a separate database for the tests; they use the development database now.
 
 
@@ -132,6 +137,7 @@ Last updated: 2026-12-29. All stages are listed in `roadmap.md`.
 - **Maven:** build and dependency management tool; downloads libraries, compiles, tests, packages. It does not replace the JDK: it uses the JDK compiler and the JVM in the right order with the right classpath, and Maven itself runs on the JVM.
 - **`pom.xml`:** Maven's configuration file; dependencies are declared with `groupId`, `artifactId`, `version`.
 - **`<parent>`:** our `pom.xml` inherits settings from the Spring Boot parent, including tested library versions; that is why our dependencies have no `<version>`.
+- **Starter:** a dependency with almost no code of its own; it brings a group of libraries that work together, for example `spring-boot-starter-webmvc` brings Spring MVC, Tomcat and Jackson.
 - **`<scope>test</scope>`:** the library is used only for tests and is not packaged with the application.
 - **`SNAPSHOT`:** a version still in development, not released.
 - **`~/.m2/repository`:** the local repository where downloaded libraries are stored.
@@ -227,6 +233,8 @@ Last updated: 2026-12-29. All stages are listed in `roadmap.md`.
 - **Pattern matching for `instanceof`:** `if (x instanceof Type t)` checks the type and declares `t`, so no cast is needed.
 - **`@RequestParam`:** reads a value after the `?` in the address; the parameter name must match. A missing required parameter gives 400, an empty one (`?keyword=`) is an empty string and reaches the method.
 - **404 or an empty list:** `/products/999` names one resource that does not exist, so 404; `/products?keyword=x` names the list, which exists and may be empty, so 200. A 4xx is an expected case for the server, but still tells the client that the request could not be fulfilled.
+- **204 No Content:** success without a body, usual for delete. A `void` method alone gives 200; use `@ResponseStatus(HttpStatus.NO_CONTENT)` or `ResponseEntity.noContent().build()`.
+- **409 Conflict:** the request is well formed but does not fit the current state of the data, for example a name that is already taken.
 - **JDBC and driver:** JDBC is the standard Java API for talking to a relational database; the driver (`org.postgresql`) implements it for one database. We need the driver only at run time, so its scope is `runtime`.
 - **`DataSource` and connection pool:** Spring Boot creates a `DataSource` bean from the `spring.datasource` settings. It keeps opened connections (HikariCP) and lends them out, because opening a new one for every query is slow.
 - **`.env` and `spring.config.import`:** `optional:file:.env[.properties]` makes Spring Boot read `.env` as a properties file; `${DB_PASSWORD}` then takes the value from there, so the password is never committed.
@@ -235,10 +243,18 @@ Last updated: 2026-12-29. All stages are listed in `roadmap.md`.
 - **JPA / Hibernate / Spring Data JPA:** JPA is the standard for storing Java objects in tables, Hibernate implements it and writes the SQL, Spring Data JPA writes the repository classes for us.
 - **`@Entity`:** a class whose objects are rows of a table. It needs an `@Id` and a constructor without parameters (may be `protected`), which Hibernate uses when it reads a row; the fields cannot be `final`.
 - **`@GeneratedValue(strategy = GenerationType.IDENTITY)`:** the database gives the id at the `INSERT`, so the id is `null` until the object is saved.
-- **Derived query:** Spring Data reads the method name (`findByNameIgnoreCase`) and writes the query.
+- **`Repository<Entity, Id>`:** an empty Spring Data interface; extending it asks Spring to create the implementation. The type parameters give the entity and the type of its id. `JpaRepository` is a child of it with many ready methods.
+- **Who reads the annotation:** Spring (`@Service`, `@GetMapping`), Hibernate (`@Entity`, `@Id`), Hibernate Validator (`@NotBlank`), JUnit (`@Test`), the compiler (`@Override`). The import shows the owner. Spring manages beans, Hibernate manages entities.
+- **Dialect:** the part of Hibernate that knows the SQL of one database. At startup Hibernate asks the JDBC connection which database it is and chooses the dialect (`PostgreSQLDialect`) by itself; the driver is chosen from the URL (`jdbc:postgresql:`).
+- **Derived query:** Spring Data reads the method name (`findByNameIgnoreCase`) at startup and writes the query. The field must exist in the entity, otherwise the application does not start; `@Query` is for queries that do not fit a name.
+- **`EntityManager`:** the main interface of JPA (save, find, delete); Hibernate implements it and the generated repositories call it. JPA stands for Java (now Jakarta) Persistence API, JDBC for Java Database Connectivity.
 - **Fake:** a simple working implementation used only in tests, for example an in-memory repository.
 - **Limit of a fake:** it does not run the real SQL. The case-sensitive `findByName` query passed the fake, which used `equalsIgnoreCase`; only a test against the real database can catch this.
 - **Gaps in ids:** a failed `INSERT` still uses up a number of the identity counter, so ids are unique but not always consecutive.
+- **`@Transactional` on a test:** Spring rolls the transaction back after the test, so the rows it wrote do not stay in the database.
+- **`save` with an id:** Spring Data inserts when the id is `null` and updates when it is set. With `@GeneratedValue`, saving a new object with an id chosen by us fails (`StaleObjectStateException`), because no such row exists.
+- **`Optional` as a query result:** it promises at most one row; two rows give `NonUniqueResultException`. Use it only for unique fields, otherwise return a `List`.
+- **`Pageable` / `Page`:** `Pageable` is the question (which page, how many rows, which order; `PageRequest.of(0, 20)` creates one), `Page` is the answer (the rows and the total count). Page numbers start at 0. Spring Data runs `LIMIT`/`OFFSET` and usually a second `count` query.
 - **`@Embeddable`:** a value object without its own id or table; its fields become columns of the table of its owner (`Money` gives `amount` and `currency`). Hibernate also accepts records here.
 - **Method reference:** `ProductResponse::from` is a short way to write `p -> ProductResponse.from(p)`.
 - **`Locale.ROOT` with `toLowerCase`:** without it the result depends on the language of the computer (in Turkish `"I"` becomes `"ı"`).

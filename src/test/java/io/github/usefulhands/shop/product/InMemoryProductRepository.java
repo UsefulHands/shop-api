@@ -7,9 +7,6 @@ import java.util.Optional;
 import java.util.concurrent.ConcurrentSkipListMap;
 import java.util.concurrent.atomic.AtomicLong;
 
-import org.springframework.stereotype.Repository;
-
-@Repository
 public class InMemoryProductRepository implements ProductRepository {
     private final Map<Long, Product> products;
     private final AtomicLong lastId;
@@ -20,16 +17,13 @@ public class InMemoryProductRepository implements ProductRepository {
     }
 
     @Override
-    public Long nextId() {
-        return lastId.incrementAndGet();
-    }
-
-    @Override
-    public void save(Product product) {
-        if(product == null) {
-            throw new IllegalArgumentException("product can't be null");
+    public Product save(Product product) {
+        Product saved = product;
+        if(product.getId() == null) {
+            saved = new Product(lastId.incrementAndGet(), product.getName(), product.getPrice(), product.getCategoryId());
         }
-        products.put(product.getId(), product);
+        products.put(saved.getId(), saved);
+        return saved;
     }
 
     @Override
@@ -46,7 +40,7 @@ public class InMemoryProductRepository implements ProductRepository {
     }
 
     @Override
-    public List<Product> findByNameContaining(String keyword) {
+    public List<Product> findByNameContainingIgnoreCase(String keyword) {
         return products.values().stream()
         .filter(p -> p.getName().toLowerCase(Locale.ROOT).contains(keyword.toLowerCase(Locale.ROOT)))
         .toList();

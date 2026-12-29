@@ -11,7 +11,10 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.context.ApplicationContext;
 
+import io.github.usefulhands.shop.category.Category;
+import io.github.usefulhands.shop.category.CategoryService;
 import io.github.usefulhands.shop.common.Money;
+import jakarta.transaction.Transactional;
 
 @SpringBootTest
 public class ProductWiringTest {
@@ -24,15 +27,7 @@ public class ProductWiringTest {
     private ProductService service;
 
     @Autowired
-    private ProductRepository repository;
-
-    @Test
-    public void getProductWithId() {
-        Product a = new Product(1000L, "ProductA", new Money(new BigDecimal("0.55"), TRY), 1L);
-        repository.save(a);
-
-        assertEquals(a, service.getById(1000L));
-    }
+    private CategoryService categoryService;
 
     @Test
     public void sameRepositoryEveryTime() {
@@ -42,5 +37,12 @@ public class ProductWiringTest {
         assertSame(repo1, repo2);
     }
 
+    @Test
+    @Transactional
+    public void getProductWithId() {
+        Category category = categoryService.create("WiringTestCategory");
+        Product a = service.create("WiringTestProduct", new Money(new BigDecimal("0.55"), TRY), category.getId());
 
+        assertEquals(a, service.getById(a.getId()));
+    }
 }

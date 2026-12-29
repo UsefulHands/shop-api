@@ -16,13 +16,12 @@ public class Category {
     public Category(Long id, String name) {
         checkId(id);
         nameControl(name);
+
         this.id = id;
         this.name = name;
     }
 
-    protected Category() {
-
-    }
+    protected Category() {}
 
     protected Category(String name) {
         nameControl(name);

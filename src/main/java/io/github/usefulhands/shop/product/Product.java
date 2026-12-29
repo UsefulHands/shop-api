@@ -1,22 +1,42 @@
 package io.github.usefulhands.shop.product;
 
-import java.util.Objects;
-
 import io.github.usefulhands.shop.common.Money;
+import jakarta.persistence.Embedded;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
 
+@Entity
 public class Product {
-    private final Long id;
+
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    private Long id;
     private String name;
+    @Embedded
     private Money price;
     private Long categoryId;
 
     public Product(Long id, String name, Money price, Long categoryId) {
-        Objects.requireNonNull(id, "id can't be null");
+        checkId(id);
         checkName(name);
         checkPrice(price);
         checkCategoryId(categoryId);
 
         this.id = id;
+        this.name = name;
+        this.price = price;
+        this.categoryId = categoryId;
+    }
+
+    protected Product() {}
+
+    protected Product(String name, Money price, Long categoryId) {
+        checkName(name);
+        checkPrice(price);
+        checkCategoryId(categoryId);
+
         this.name = name;
         this.price = price;
         this.categoryId = categoryId;
@@ -31,6 +51,12 @@ public class Product {
         checkPrice(price);
         checkCurrency(price);
         this.price = price;
+    }
+
+    private void checkId(Long id) {
+        if(id == null) {
+            throw new IllegalArgumentException("id can't be null");
+        }
     }
 
     private void checkPrice(Money price) {
