@@ -275,3 +275,48 @@ With a class marked `@RestControllerAdvice`. Its `@ExceptionHandler` methods run
 
 ### Why should we not map every `IllegalArgumentException` to 400?
 It is a very general exception: the JDK, the libraries and our own code throw it, also for bugs that have nothing to do with the request. Such a bug would look like the client's mistake, and an internal message could reach the client. Map specific exceptions instead, such as `NotFoundException` to 404.
+
+### What do `@RequestBody` and `@Valid` do?
+`@RequestBody` tells Spring to convert the JSON body into the parameter's type. `@Valid` makes Spring check the validation annotations on that object, such as `@NotBlank`, before our method runs. If a rule is broken, the method is not called and the client gets a 400. Without `@Valid`, the annotations on the fields of the request are not checked.
+
+### What should a successful `POST` return?
+`201 Created`, a `Location` header with the address of the new resource, and usually the created resource in the body. In Spring: `ResponseEntity.created(uri).body(response)`.
+
+### Why are there separate request and response classes?
+The client must not send everything we return: the `id` is given by the server. With a separate request class, the client can only set the fields we allow, and the two shapes can change independently.
+
+### The amount passed `@Positive`, but the product was saved with the price 0.00. Why?
+Validation runs on the request, before our code. `0.001` is positive, so it passed; then `Money` rounded it to two decimal places. `@Digits(integer = 10, fraction = 2)` on the request rejects an amount with more than two decimal places, so the client gets a 400 instead of a silently changed price.
+
+### How do we tell the client which fields are wrong?
+When `@Valid` fails on a request body, Spring throws `MethodArgumentNotValidException`, which holds a list of field errors. Our handler extends `ResponseEntityExceptionHandler`, overrides `handleMethodArgumentNotValid` and adds the field names and messages to the `ProblemDetail` with `setProperty("errors", ...)`. The other Spring MVC errors get the same JSON format from the base class.
+
+### JSON has no `Currency` or `BigDecimal`. How do they get into our request object?
+JSON only has strings, numbers, booleans, `null`, objects and arrays. Tomcat passes the body on as bytes; Spring MVC gives it to Jackson, which looks at the type of each record field and converts the value: `"TRY"` with `Currency.getInstance`, `149.90` to a `BigDecimal`. Then it calls the record's constructor.
+
+### What can a controller method receive from a request, and what are the limits?
+Path parts (`@PathVariable`), query parameters (`@RequestParam`), headers (`@RequestHeader`), the body (`@RequestBody`) and uploaded files (`MultipartFile`). A body class can hold simple types, enums, dates, lists, maps and other records. Jackson must know how to create the type: an interface without extra information does not work. An unsupported `Content-Type` gives 415, and a value that cannot be converted gives 400 before `@Valid` runs.
+
+### When do we use `@PathVariable`, `@RequestParam` and `@RequestBody`?
+`@PathVariable` reads a part of the path and says which resource we mean (`/products/1`). `@RequestParam` reads a query parameter, usually for searching, filtering and paging (`/products?keyword=pen`). `@RequestBody` converts the whole body to an object, usually to create or update something. All three are required by default. `@RequestParam` can also have a `defaultValue`. A method can have only one `@RequestBody`, because the body is read once.
+
+### How many endpoints does a controller usually have?
+There is no fixed rule; about 5 to 10 is common. Five of them are the CRUD operations: list, get by id, create, update and delete. The others are actions that belong to the same resource, such as changing the price. When a controller grows well beyond that, it often handles more than one resource and can be split.
+
+### Can a controller call another controller, or use more than one service?
+A controller should not call another controller: its job is to translate HTTP, so shared logic belongs in a service that both use. Using more than one service is fine when the endpoint only reads from them and combines the results. When several steps must succeed or fail together (create an order, reduce the stock), they belong in one service method, so that the rule is in one place and can run in one transaction.
+
+### How do we decide which endpoints belong in the same controller?
+One controller per resource. Something is a separate resource when it has its own id, its own rules and its own life cycle: a room and its reviews are written by different people and change for different reasons, so they get a `RoomController` and a `ReviewController`. The address can still show the relation (`/rooms/5/reviews`); the path does not decide the class. A part that has no meaning alone, such as the bed type of a room, stays with its owner.
+
+### If a controller combines the results of two services, is that business logic in the controller?
+Not if it only reads two results and puts them into one response: that decides how the answer looks, not what is allowed or how something is calculated. It becomes business logic when there is a decision, a calculation or a change of data. Then it moves to a service; if neither service should depend on the other, a third one (for example `RoomDetailService`) uses both. This also helps when several controllers need the same combination.
+
+### Is it a problem if `RoomService` uses `ReviewService`?
+Not by itself; services often use other services. The problem is the cycle: `ReviewService` already uses `RoomService` to check that the room exists. With constructor injection neither object can be created first, so Spring Boot stops at startup. Even without Spring, two classes that need each other are hard to change and test separately. Choose one direction: the dependent thing knows the main one (a review cannot exist without a room, a room can exist without reviews).
+
+### A room is deleted and its reviews must go too. How, without a cycle between the services?
+First ask if the room should really be deleted: when past orders or reservations point to it, it is usually marked as inactive (soft delete) and the reviews stay. For a real delete, a foreign key with `ON DELETE CASCADE` is the simplest way when the reviews are only rows to remove. When deleting them needs extra work (files, a log), `RoomService` publishes a `RoomDeletedEvent` and the review package listens to it, or a third service calls both in one transaction. In all of these `RoomService` does not know `ReviewService`.
+
+### A page needs a room and its reviews together, but each has its own controller and service. What do we do?
+Default: two endpoints, `GET /rooms/5` and `GET /rooms/5/reviews`; the client can call them at the same time, and the reviews keep their own paging. If one answer is needed, add one endpoint that returns the room with a small summary (average, count, the last 3 reviews), built from both services by the controller or by a `RoomDetailService`. For a list of rooms, do not ask for the reviews room by room (1 query for 20 rooms, then 20 more: the N+1 problem); get the averages for all the ids in one query.

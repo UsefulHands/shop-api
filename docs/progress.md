@@ -80,8 +80,11 @@ Last updated: 2026-12-28. All stages are listed in `roadmap.md`.
 - [x] Review fix: `productService` in `ProductController` is `private final`; committed.
 - [x] The user explained why a missing product is 404 and not 500.
 - [x] Step 3.2: `NotFoundException` and `GlobalExceptionHandler` written by the user; `/products/999` returns 404 with a `ProblemDetail`.
-- [ ] Review fixes: remove the `IllegalArgumentException` handler (copied from the example), rename the other method to `handleNotFound`; commit.
-- [ ] **Resume here:** step 3.3, `POST /api/v1/products` with `@RequestBody`, `@Valid` and 201.
+- [x] Review fix: the `IllegalArgumentException` handler is removed; committed.
+- [x] Step 3.3: `POST /api/v1/products` written by the user (`CreateProductRequest`, `@Valid`, 201 with `Location`); a blank name gives 400, a missing category 404.
+- [x] Review fix: `@Digits` on `amount`; 0.001 now gives 400.
+- [ ] Remove the unused imports in `ProductController`; rename `handleIllegalArgument` to `handleNotFound`; commit step 3.3.
+- [ ] **Resume here:** step 3.4, validation errors say which field is wrong, and all errors use `ProblemDetail`: `GlobalExceptionHandler` extends `ResponseEntityExceptionHandler` and overrides `handleMethodArgumentNotValid`.
 
 
 
@@ -198,3 +201,11 @@ Last updated: 2026-12-28. All stages are listed in `roadmap.md`.
 - **`@RestControllerAdvice` / `@ExceptionHandler`:** a bean that handles the exceptions of all controllers in one place; each `@ExceptionHandler` method handles one exception type and its subclasses.
 - **`ProblemDetail`:** Spring's class for the standard JSON error format (RFC 9457): `type`, `title`, `status`, `detail`, `instance`.
 - **Handlers also match the cause:** if no `@ExceptionHandler` fits the exception itself, Spring looks at its cause. `/products/abc` reached our `IllegalArgumentException` handler this way, because the cause was a `NumberFormatException`.
+- **`@RequestBody`:** Spring converts the JSON body of the request into a Java object, here `CreateProductRequest`.
+- **Bean Validation:** rules written as annotations on the fields (`@NotBlank`, `@NotNull`, `@Positive`); `@Valid` on the parameter makes Spring check them before the method runs, and a broken rule gives 400. It needs `spring-boot-starter-validation`.
+- **201 Created and `Location`:** the answer to a successful create; the `Location` header holds the address of the new resource. `@ResponseStatus(HttpStatus.CREATED)` on the method is a shorter way to return 201, but it does not add the header.
+- **`ResponseEntityExceptionHandler`:** Spring's base class that already turns the exceptions of Spring MVC into `ProblemDetail` answers; we extend it and override only the method we want to change.
+- **`MethodArgumentNotValidException`:** thrown when `@Valid` on a `@RequestBody` fails; `getFieldErrors()` gives the field name and message of each broken rule.
+- **Jackson:** the library that converts JSON to Java objects (deserialization) and back (serialization). It looks at the Java type of each record field to decide how to read the JSON value: `"TRY"` becomes a `Currency`, `149.90` a `BigDecimal`.
+- **`HttpMessageConverter`:** the Spring MVC interface between the HTTP body and Java objects; Spring picks one by the `Content-Type` header and the parameter type. The JSON one uses Jackson. No fitting converter gives 415; JSON that cannot be converted gives 400 (`HttpMessageNotReadableException`), before `@Valid` runs.
+- **Options of the parameter annotations:** `@PathVariable` has `name` and `required`; `@RequestBody` has only `required`; `@RequestParam` and `@RequestHeader` have `name`, `required` and `defaultValue`. `required` is `true` by default, and a `defaultValue` makes the parameter optional.
